@@ -437,3 +437,260 @@ export function MyProducts() {
         )}
       </div>
 
+      {isLoading ? (
+        <Spinner label="Loading products" />
+      ) : products.length === 0 ? (
+        <EmptyState
+          icon={<Package size={22} />}
+          title="No products here"
+          description={status === "all" ? "Start by uploading your first digital product." : `No ${status} products found.`}
+          action={{ href: "/dashboard/seller/products/new", label: "Add product" }}
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {products.map((product, i) => (
+            <Reveal key={product._id} delay={Math.min(i * 0.04, 0.2)}>
+              <article className="card-flat flex h-full flex-col overflow-hidden">
+                <div className="relative aspect-[16/10] bg-surface-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={mediaUrlSafe(product.thumbnail)} alt={product.name} className="h-full w-full object-cover" />
+                  <span className="absolute left-3 top-3">
+                    <StatusPill status={product.status} />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <p className="line-clamp-2 font-display text-sm font-semibold text-ink">{product.name}</p>
+                  <div className="mt-2 flex items-center justify-between text-[11.5px] text-mute">
+                    <span className="font-semibold text-ink">{formatMoney(product.discountPrice && product.discountPrice > 0 ? product.discountPrice : product.price)}</span>
+                    <span className="flex items-center gap-1"><Star size={11} className="fill-warning text-warning" /> {Number(product.ratingAvg ?? 0).toFixed(1)}</span>
+                    <span>{product.totalSales ?? 0} sales</span>
+                  </div>
+
+                  {product.status === "rejected" && (
+                    <p className="mt-2.5 flex items-start gap-1.5 rounded-lg bg-danger/10 px-2.5 py-2 text-[11px] leading-relaxed text-danger">
+                      <AlertTriangle size={12} className="mt-0.5 shrink-0" />
+                      {product.rejectionReason || "Rejected by moderation — edit and resubmit."}
+                    </p>
+                  )}
+
+                  <div className="mt-auto flex gap-2 pt-4">
+                    <Link href={`/products/${product._id}`} className="btn btn-outline-dark btn-xs flex-1 gap-1">
+                      <Eye size={12} /> View
+                    </Link>
+                    <button onClick={() => remove(product._id, product.name)} className="btn btn-ghost btn-xs text-danger" aria-label={`Delete ${product.name}`}>
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      )}
+
+      {data?.pagination && (
+        <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/seller/products" query={{ status, q }} />
+      )}
+    </>
+  );
+}
+
+/* small helper — keeps the query hook local to this file */
+function useSellerProducts(page: number, status: string, q: string) {
+  return useQuery({
+    queryKey: ["seller", "products", { page, status, q }],
+    queryFn: () =>
+      api.get<{ products: Array<{ _id: string; name: string; thumbnail: string; price: number; discountPrice: number | null; ratingAvg: number; totalSales: number; status: string; rejectionReason?: string }>; pagination: { page: number; totalPages: number; total: number } }>(
+        "/products/seller/products",
+        { query: { page, limit: 12, status: status === "all" ? undefined : status, q: q || undefined } }
+      ),
+  });
+}
+
+/* ================================ sales =============================== */
+
+export function SellerSales() {
+  const [page] = usePageParam();
+  const { data, isLoading } = useSellerSales({ page });
+
+  const rows = data?.rows ?? [];
+
+  return (
+    <>
+      <DashboardHeading
+        eyebrow="Sales"
+        title="Every unit you've sold"
+        description="Per-order breakdown with the 10% platform commission applied."
+      />
+
+      <div className="mb-5 grid gap-4 sm:grid-cols-3">
+        <StatCard label="Gross" value={formatMoney(data?.totals?.gross ?? 0)} icon={<DollarSign size={18} />} hint="Before commission" />
+        <StatCard label="Platform fee" value={formatMoney(data?.totals?.commission ?? 0)} icon={<Tag size={18} />} accent="danger" hint="10% of gross" />
+        <StatCard label="Net earnings" value={formatMoney(data?.totals?.net ?? 0)} icon={<Wallet size={18} />} accent="success" hint="Your 90% share" />
+      </div>
+
+      <Panel title="Sales ledger" subtitle="One row per sold item">
+        {isLoading ? (
+          <Spinner label="Loading sales" />
+        ) : rows.length === 0 ? (
+          <EmptyState title="No sales yet" description="When buyers purchase your products, rows appear here." action={{ href: "/dashboard/seller/products/new", label: "Add a product" }} />
+        ) : (
+          <TableWrap>
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider text-faint">
+                <th className="pb-3">Order</th>
+                <th className="pb-3">Date</th>
+                <th className="pb-3">Product</th>
+                <th className="pb-3">Qty</th>
+                <th className="pb-3">Gross</th>
+                <th className="pb-3">Fee</th>
+                <th className="pb-3">Net</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => (
+                <tr key={`${row.orderId}-${i}`} className="border-t border-line">
+                  <td className="py-3 font-mono text-xs text-mute">{row.orderNumber}</td>
+                  <td className="py-3 text-xs text-faint">{formatDate(row.date)}</td>
+                  <td className="max-w-[220px] truncate py-3 text-sm text-ink">{row.product?.name ?? "Product"}</td>
+                  <td className="py-3 text-sm text-mute">{row.quantity}</td>
+                  <td className="py-3 text-sm text-ink">{formatMoney(row.gross)}</td>
+                  <td className="py-3 text-sm text-danger">−{formatMoney(row.commission)}</td>
+                  <td className="py-3 text-sm font-semibold text-success">{formatMoney(row.net)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </TableWrap>
+        )}
+        {data?.pagination && rows.length > 0 && (
+          <div className="mt-4">
+            <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/seller/sales" />
+          </div>
+        )}
+      </Panel>
+    </>
+  );
+}
+
+/* ============================== earnings ============================= */
+
+export function SellerEarnings() {
+  const { data, isLoading } = useSellerStats();
+  const stats = data?.stats;
+
+  const projected = (stats?.grossSales ?? 0) * 0.9;
+
+  return (
+    <>
+      <DashboardHeading
+        eyebrow="Earnings"
+        title="How your money breaks down"
+        description="90% of every sale is yours — tracked per order and charted monthly."
+      />
+
+      {isLoading ? (
+        <Spinner label="Loading earnings" />
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="Lifetime gross" value={formatMoney(stats?.grossSales ?? 0)} icon={<DollarSign size={19} />} hint="All sales before fee" />
+            <StatCard label="Platform fee (10%)" value={formatMoney(stats?.commission ?? 0)} icon={<Tag size={19} />} accent="danger" hint="Retained by PixelMart" />
+            <StatCard label="Your earnings (90%)" value={formatMoney(stats?.estimatedEarnings ?? 0)} icon={<Wallet size={19} />} accent="success" hint="Credited per paid order" />
+            <StatCard label="Avg. per sale" value={formatMoney((stats?.totalSales ?? 0) > 0 ? (stats?.grossSales ?? 0) / stats!.totalSales : 0)} icon={<TrendingUp size={19} />} accent="iris" hint={`${stats?.totalSales ?? 0} units sold`} />
+          </div>
+
+          <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
+            <Panel title="Monthly earnings" subtitle="Gross revenue per month (your share = 90%)">
+              <TrendChart data={data?.monthly ?? []} dataKey="gross" color="#3ddc97" formatter={(v) => `$${v}`} />
+            </Panel>
+
+            <Panel title="Payout info" subtitle="How and when you get paid" delay={0.05}>
+              <ul className="space-y-3 text-sm text-mute">
+                {[
+                  "Earnings are recorded the moment a Stripe payment verifies.",
+                  "A flat 10% platform commission applies to each sale — no listing fees.",
+                  "Bank payouts are handled off-platform for this deployment; the ledger here is authoritative.",
+                  "Gross, fee and net are shown for every row on the Sales page.",
+                ].map((line) => (
+                  <li key={line} className="flex items-start gap-2.5">
+                    <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-volt" />
+                    <span className="leading-relaxed">{line}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 rounded-xl border border-volt/30 bg-volt/[0.06] p-4">
+                <p className="text-[11px] uppercase tracking-widest text-faint">Projected total</p>
+                <p className="mt-1 font-display text-2xl font-bold text-volt">{formatMoney(projected)}</p>
+                <p className="mt-1 text-[11px] text-mute">90% of lifetime gross</p>
+              </div>
+              <Link href="/dashboard/seller/sales" className="btn btn-outline-dark btn-sm mt-4 w-full">
+                Open sales ledger →
+              </Link>
+            </Panel>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/* =============================== reviews ============================= */
+
+export function SellerReviews() {
+  const [page] = usePageParam();
+  const { data, isLoading } = useSellerReviews({ page });
+  const reviews = data?.reviews ?? [];
+  const productNames = new Map((data?.myProducts ?? []).map((p) => [p._id, p.name ?? "Product"]));
+
+  return (
+    <>
+      <DashboardHeading
+        eyebrow="Reviews"
+        title="What buyers say about your work"
+        description="Feedback only from verified purchases on your own listings."
+      />
+
+      <div className="mb-5 flex flex-wrap gap-2">
+        {(data?.myProducts ?? []).slice(0, 8).map((p) => (
+          <span key={p._id} className="rounded-lg border border-line px-3 py-1.5 text-xs text-mute">
+            {p.name ?? "Product"}
+          </span>
+        ))}
+      </div>
+
+      {isLoading ? (
+        <Spinner label="Loading reviews" />
+      ) : reviews.length === 0 ? (
+        <EmptyState icon={<Star size={22} />} title="No reviews yet" description="Reviews appear once buyers purchase and rate your products." />
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {reviews.map((review) => (
+            <figure key={review._id} className="card-flat p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-iris/20 text-xs font-bold text-ink">
+                    {review.reviewerName?.[0]?.toUpperCase()}
+                  </span>
+                  <div>
+                    <figcaption className="text-sm font-semibold text-ink">{review.reviewerName}</figcaption>
+                    <p className="text-[11px] text-faint">
+                      {review.productName ?? productNames.get(String(review.product))} · {formatDate(review.createdAt)}
+                    </p>
+                  </div>
+                </div>
+                <Rating value={review.rating} size={13} />
+              </div>
+              <blockquote className="mt-3 text-sm leading-relaxed text-mute">{review.comment}</blockquote>
+            </figure>
+          ))}
+        </div>
+      )}
+
+      {data?.pagination && reviews.length > 0 && (
+        <div className="mt-6">
+          <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/seller/reviews" />
+        </div>
+      )}
+    </>
+  );
+}
