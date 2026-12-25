@@ -142,3 +142,94 @@ function LoginView() {
     );
   }
 
+  return (
+    <AuthCard
+      title="Welcome back"
+      subtitle="Sign in to your PixelMart account to continue."
+      footer={
+        <>
+          New to PixelMart?{" "}
+          <Link href={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register"} className="font-semibold text-volt">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      {googleEnabled && (
+        <>
+          <button onClick={google} disabled={busy} className="btn btn-md google-sign-in-btn w-full gap-2.5 text-sm">
+            <GoogleIcon /> Continue with Google
+          </button>
+
+          <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wider text-faint">
+            <span className="h-px flex-1 bg-line" /> or with email <span className="h-px flex-1 bg-line" />
+          </div>
+        </>
+      )}
+      {googleConfigError && (
+        <p role="status" className="mb-4 text-center text-xs text-faint">
+          Google sign-in settings could not be loaded. Email sign-in is still available.
+        </p>
+      )}
+
+      <form onSubmit={submit} className="space-y-4">
+        <div>
+          <label htmlFor="email" className="label-dark mb-1.5 block">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="input-dark h-11 w-full px-4 text-sm"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="password" className="label-dark mb-1.5 block">
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              type={show ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="input-dark h-11 w-full px-4 pr-11 text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => setShow((v) => !v)}
+              aria-label={show ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-mute"
+            >
+              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" disabled={busy} className="btn btn-volt btn-md w-full gap-2">
+          {busy ? <span className="loading loading-spinner loading-xs" /> : <LogIn size={16} />}
+          {busy ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+
+      <p className="mt-4 text-center text-xs text-faint">
+        Demo buyer: <span className="text-mute">rafi@pixelmart.com / Buyer@1234</span>
+      </p>
+    </AuthCard>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <LoginView />
+    </Suspense>
+  );
+}
