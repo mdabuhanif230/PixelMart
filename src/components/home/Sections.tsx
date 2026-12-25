@@ -348,3 +348,193 @@ export function WhySection() {
           </Link>
         </Reveal>
 
+        <div className="relative mt-6 grid gap-3 rounded-2xl border border-white/80 bg-white/70 p-4 sm:grid-cols-2 site:mt-0 site:grid-cols-1 site:border-0 site:bg-transparent site:p-0">
+          {reasons.map((reason, i) => (
+            <Reveal key={reason} delay={i * 0.04}>
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0abf4d] text-white">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                <span className="text-[12px] font-bold text-[#14251d]">{reason}</span>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------ reviews --------------------------------- */
+
+export function ReviewsSection({ compact = false }: { compact?: boolean } = {}) {
+  const hydrated = useHydrated();
+  const { data, isLoading, isError } = useFeaturedReviews();
+  const reviews = hydrated ? data?.reviews ?? [] : [];
+  const loading = !hydrated || isLoading;
+  const error = hydrated && isError;
+  const [active, setActive] = useState(0);
+
+  const total = Math.max(reviews.length, 0);
+  const current = reviews[total ? active % total : 0];
+  const step = (delta: number) => {
+    if (!total) return;
+    setActive((prev) => (prev + delta + total) % total);
+  };
+
+  return (
+    <section className={compact ? "market-card min-w-0 rounded-[1.5rem] bg-white p-5" : "market-section container-x"}>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="market-title flex items-center gap-2 text-[19px]">
+          <Star size={20} className="fill-amber-400 text-amber-400" />
+          What Our Customers Say
+        </h2>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => step(-1)}
+            disabled={reviews.length < 2 || loading}
+            aria-label="Previous testimonial"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-100 bg-white text-[#14251d] transition-colors hover:border-emerald-400 hover:text-[#087a3e] disabled:opacity-40"
+          >
+            <ArrowLeft size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => step(1)}
+            disabled={reviews.length < 2 || loading}
+            aria-label="Next testimonial"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-100 bg-white text-[#14251d] transition-colors hover:border-emerald-400 hover:text-[#087a3e] disabled:opacity-40"
+          >
+            <ArrowRight size={14} />
+          </button>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="space-y-3">
+          <div className="skeleton h-3 w-full" />
+          <div className="skeleton h-3 w-4/5" />
+          <div className="skeleton h-10 w-40" />
+        </div>
+      ) : error ? (
+        <EmptyState title="Testimonials are unavailable" description="Customer feedback could not be loaded right now." />
+      ) : !current ? (
+        <EmptyState title="No testimonials yet" description="Verified-buyer feedback will appear here when customers leave reviews." />
+      ) : (
+        <div>
+          <div className="flex items-start gap-3.5">
+            <Avatar
+              name={current.reviewerName}
+              size={48}
+              className="ring-2 ring-emerald-50 shadow-sm"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-[11.5px] italic leading-relaxed text-[#5d6e64]">
+                &ldquo;{current.comment}&rdquo;
+              </p>
+              <p className="mt-2 truncate text-[9.5px] text-[#8b9a90]">Product: {current.productName}</p>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-[12px] font-bold text-[#14251d]">{current.reviewerName}</p>
+                  <p className="text-[10px] text-[#8b9a90]">Happy Customer</p>
+                </div>
+                <div className="flex items-center gap-1 text-amber-400">
+                  <span className="mr-1 text-[11px] font-bold text-[#14251d]">{current.rating.toFixed(1)}</span>
+                  {Array.from({ length: 5 }).map((_, star) => (
+                    <Star key={star} size={13} className={star < Math.round(current.rating) ? "fill-amber-400 text-amber-400" : "text-emerald-100"} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          {total > 1 && (
+            <div className="mt-5 flex items-center justify-center gap-1.5" role="tablist" aria-label="Testimonials">
+              {reviews.slice(0, 6).map((review, i) => (
+                <button
+                  key={review._id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active % total === i}
+                  aria-label={`Show review ${i + 1}`}
+                  onClick={() => setActive(i)}
+                  className={`h-1.5 rounded-full transition-all ${active % total === i ? "w-4 bg-[#087a3e]" : "w-1.5 bg-emerald-200"}`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------------------------- how it works ------------------------------ */
+
+const steps = [
+  { icon: Search, title: "Discover", text: "Browse thousands of digital assets." },
+  { icon: ShieldCheck, title: "Purchase Securely", text: "Use our secure payment system." },
+  { icon: Download, title: "Download Instantly", text: "Your files are right there after checkout." },
+];
+
+export function HowItWorks() {
+  return (
+    <section className="market-section container-x">
+      <h2 className="market-title">How It Works</h2>
+      <p className="mt-1 text-[13px] text-mute">Get started in just 3 simple steps</p>
+      <div className="mt-7 grid gap-5 md:grid-cols-3">
+        {steps.map((step, i) => (
+          <Reveal key={step.title} delay={i * 0.07}>
+            <div className="relative flex items-start gap-4 rounded-2xl border border-line bg-white px-5 py-6">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-volt font-display text-sm font-bold text-white">
+                {i + 1}
+              </span>
+              <div>
+                <step.icon size={19} className="text-volt" />
+                <h3 className="mt-2 text-[13px] font-semibold text-ink">{step.title}</h3>
+                <p className="mt-1 text-[11.5px] leading-relaxed text-mute">{step.text}</p>
+              </div>
+              {i < steps.length - 1 && (
+                <ArrowRight size={18} className="absolute -right-4 top-1/2 z-10 hidden -translate-y-1/2 text-volt md:block" />
+              )}
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------- seller CTA ------------------------------- */
+
+export function SellerCTA() {
+  return (
+    <section className="market-section pb-16 container-x">
+      <Reveal>
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#064e32] via-[#087a3e] to-[#27874e] px-6 py-8 shadow-[0_20px_48px_-30px_rgba(17,108,53,0.65)] md:px-12 md:py-10">
+          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -bottom-28 right-1/3 h-64 w-64 rounded-full border border-white/10" />
+          <div className="relative flex flex-wrap items-center justify-between gap-8">
+            <div className="flex items-center gap-5">
+              <span className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-white/15 sm:flex">
+                <Gift size={38} className="text-lime-200" />
+              </span>
+              <div>
+                <h2 className="font-display text-2xl font-bold text-white md:text-3xl">Become a Seller</h2>
+                <p className="mt-1 max-w-md text-[13px] text-white/75">
+                  Share your creativity with the world and start earning today!
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/become-seller"
+              className="inline-flex items-center gap-2 rounded-full bg-lime-300 px-6 py-3 text-[13px] font-semibold text-emerald-950 shadow-lg transition-transform hover:translate-x-1"
+            >
+              Start Selling <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
