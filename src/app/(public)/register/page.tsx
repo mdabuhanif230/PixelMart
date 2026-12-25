@@ -166,3 +166,95 @@ function RegisterView() {
           />
         </div>
 
+        <div>
+          <label htmlFor="remail" className="label-dark mb-1.5 block">
+            Email
+          </label>
+          <input
+            id="remail"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => set("email", e.target.value)}
+            placeholder="you@example.com"
+            className="input-dark h-11 w-full px-4 text-sm"
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="rpassword" className="label-dark mb-1.5 block">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="rpassword"
+                type={show ? "text" : "password"}
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(e) => set("password", e.target.value)}
+                placeholder="••••••••"
+                className="input-dark h-11 w-full px-4 pr-10 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShow((v) => !v)}
+                aria-label={show ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-mute"
+              >
+                {show ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+            </div>
+          </div>
+          <div>
+            <label htmlFor="confirm" className="label-dark mb-1.5 block">
+              Confirm
+            </label>
+            <input
+              id="confirm"
+              type={show ? "text" : "password"}
+              autoComplete="new-password"
+              value={form.confirm}
+              onChange={(e) => set("confirm", e.target.value)}
+              placeholder="••••••••"
+              className="input-dark h-11 w-full px-4 text-sm"
+            />
+          </div>
+        </div>
+
+        {/* live password rule feedback */}
+        <ul className="grid grid-cols-1 gap-1 text-[11.5px] sm:grid-cols-2">
+          {[
+            { ok: /[A-Z]/.test(form.password), text: "One uppercase letter" },
+            { ok: /[a-z]/.test(form.password), text: "One lowercase letter" },
+            { ok: form.password.length >= 6, text: "At least 6 characters" },
+            { ok: form.password.length > 0 && form.password === form.confirm, text: "Passwords match" },
+          ].map((rule) => (
+            <li key={rule.text} className={cn("flex items-center gap-1.5", rule.ok ? "text-success" : "text-faint")}>
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-current" />
+              {rule.text}
+            </li>
+          ))}
+        </ul>
+
+        <button type="submit" disabled={busy} className="btn btn-volt btn-md w-full gap-2">
+          {busy ? <span className="loading loading-spinner loading-xs" /> : <UserPlus size={16} />}
+          {busy ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+
+      <p className="mt-4 text-center text-xs leading-relaxed text-faint">
+        New accounts receive the <span className="text-mute">Buyer</span> role automatically. Admin and
+        Seller roles can never be self-assigned.
+      </p>
+    </AuthCard>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <RegisterView />
+    </Suspense>
+  );
+}
