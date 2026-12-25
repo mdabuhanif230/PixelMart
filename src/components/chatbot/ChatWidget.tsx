@@ -201,3 +201,115 @@ export function ChatWidget() {
                 </motion.div>
               ))}
 
+              {loading && (
+                <div className="flex items-center gap-2">
+                  <div className="grid size-6 shrink-0 place-items-center rounded-md bg-iris/20 text-iris">
+                    <Sparkles size={13} />
+                  </div>
+                  <div className="flex items-center gap-1 rounded-xl rounded-tl-sm border border-line bg-surface-2 px-3.5 py-3">
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className="size-1.5 animate-bounce rounded-full bg-mute"
+                        style={{ animationDelay: `${i * 120}ms` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {error && (
+                <div role="alert" className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+                  <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                  <span className="flex-1">{error}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const last = lastRequestRef.current;
+                      if (last) void request(last.message, last.history);
+                    }}
+                    className="font-bold underline"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Suggestions + composer */}
+            <div className="border-t border-line bg-surface px-3 pb-3 pt-2.5">
+              {messages.length === 1 && (
+                <div className="mb-2.5 flex flex-wrap gap-1.5">
+                  {SUGGESTIONS.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => send(s)}
+                      className="rounded-full border border-line px-2.5 py-1 text-[11px] text-mute transition-colors hover:border-volt/40 hover:text-volt"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void send();
+                }}
+                className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 p-1.5 focus-within:border-volt/50"
+              >
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask me anything…"
+                  aria-label="Message the assistant"
+                  maxLength={2000}
+                  className="h-9 min-w-0 flex-1 bg-transparent px-2 text-sm text-ink outline-none placeholder:text-faint"
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !input.trim()}
+                  aria-label="Send message"
+                  className="btn btn-volt btn-sm btn-square size-9 shrink-0 disabled:opacity-40"
+                >
+                  {loading ? <span className="loading loading-spinner loading-xs" /> : <Send size={15} />}
+                </button>
+              </form>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="relative">
+        <span className="pointer-events-none absolute -inset-1 animate-pulse-soft rounded-full bg-volt/25 blur-lg" />
+        <motion.button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          aria-label={open ? "Close AI assistant" : "Open AI assistant"}
+          className="btn btn-volt btn-circle relative size-12 shadow-[0_14px_40px_-10px_rgba(203,255,61,0.65)]"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={open ? "close" : "open"}
+              initial={{ opacity: 0, rotate: -30, scale: 0.6 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: 30, scale: 0.6 }}
+              transition={{ duration: 0.15 }}
+              className="grid place-items-center"
+            >
+              {open ? <X size={22} /> : <MessageCircle size={22} />}
+            </motion.span>
+          </AnimatePresence>
+          {!open && (
+            <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full border-2 border-obsidian bg-iris text-[9px] font-bold text-white">
+              AI
+            </span>
+          )}
+        </motion.button>
+      </div>
+    </div>
+  );
+}
