@@ -103,3 +103,59 @@ export function MarketProductCard({ product, badge }: { product: Product; badge?
           <span className="truncate text-[10.5px] font-medium text-[#66776d]">{creator}</span>
         </div>
 
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+          <div className="flex items-center gap-1 text-[10.5px] text-[#66776d]">
+            <Star size={12} className="fill-amber-400 text-amber-400" />
+            <span className="font-bold text-[#14251d]">{(product.ratingAvg ?? 0).toFixed(1)}</span>
+            <span className="text-[#8b9a90]">({product.ratingCount ?? 0})</span>
+          </div>
+          <div className="text-right leading-tight">
+            <span className="block font-display text-[15px] font-bold text-[#087a3e]">
+              {formatMoney(product.discountPrice ?? product.price)}
+            </span>
+            {percent > 0 && (
+              <span className="block text-[10px] text-[#8b9a90] line-through">{formatMoney(product.price)}</span>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Small horizontal card used by the Trending Products strip. */
+export function TrendingCard({ product, index }: { product: Product; index: number }) {
+  return (
+    <Link
+      href={`/products/${product._id}`}
+      className="market-card group flex items-center gap-2.5 rounded-full p-2 pr-3"
+    >
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-emerald-100 font-display text-sm font-bold text-emerald-800">
+        {product.thumbnail ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={mediaUrlSafe(product.thumbnail)} alt="" loading="lazy" className="h-full w-full object-cover" />
+        ) : (
+          index + 1
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <span className="rounded-full bg-volt/12 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-volt">
+            Popular
+          </span>
+          <span className="text-[9px] text-faint">#{index + 1}</span>
+        </span>
+        <span className="mt-1 block truncate text-[11.5px] font-semibold text-ink group-hover:text-volt">
+          {product.name}
+        </span>
+        <span className="mt-0.5 flex items-center gap-1.5 text-[10px] text-mute">
+          <span className="font-bold text-ink">{formatMoney(product.discountPrice ?? product.price)}</span>
+          <span className="flex items-center gap-0.5">
+            <Star size={9} className="fill-warning text-warning" />
+            {(product.ratingAvg ?? 0).toFixed(1)}
+          </span>
+        </span>
+      </span>
+    </Link>
+  );
+}
