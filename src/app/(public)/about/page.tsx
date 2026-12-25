@@ -112,3 +112,88 @@ export default function AboutPage() {
           </div>
         </Reveal>
 
+        {/* values */}
+        <Reveal delay={0.1} className="mt-16">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">What we stand for</span>
+              <h2 className="section-title">Four values, wired into the code</h2>
+            </div>
+          </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {values.map((value) => (
+              <div key={value.title} className="card-quiet h-full p-6">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-volt/12 text-volt">
+                  {value.icon}
+                </span>
+                <h3 className="mt-5 font-display text-base font-semibold text-ink">{value.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-mute">{value.text}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+
+        {/* marketplace rules */}
+        <Reveal delay={0.12} className="mt-16">
+          <div className="card-flat grid gap-8 p-7 md:grid-cols-2 md:p-10">
+            <div>
+              <span className="eyebrow">How the marketplace runs</span>
+              <h2 className="mt-3 font-display text-2xl font-bold text-ink">
+                Clear rules, same for everyone
+              </h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-mute">
+                New accounts always start as buyers — there is no way to self-assign a higher role.
+                Seller status is earned through an application an admin approves; admin status only
+                ever comes from another admin. Blocked accounts lose access to every protected route
+                immediately, including the dashboards they were using seconds earlier.
+              </p>
+              <Link href="/terms" className="btn btn-outline-dark btn-sm mt-6 gap-1.5">
+                Read the full terms <ArrowRight size={14} />
+              </Link>
+            </div>
+            <ol className="space-y-3">
+              {[
+                { t: "Register as a buyer", d: "Password rules enforced on both client and server." },
+                { t: "Apply to sell", d: "Store name + description, reviewed by an admin." },
+                { t: "Upload products", d: "Thumbnail, previews and the private file itself." },
+                { t: "Get moderated", d: "Approve, reject or request changes with a note." },
+                { t: "Earn 90%", d: "Payouts tracked per order line, charted monthly." },
+              ].map((step, i) => (
+                <li key={step.t} className="flex gap-4 rounded-xl border border-line bg-surface-2/50 p-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-volt/15 font-display text-xs font-bold text-volt">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{step.t}</p>
+                    <p className="mt-0.5 text-xs text-mute">{step.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Reveal>
+
+        {/* CTA */}
+        <Reveal delay={0.14} className="mt-16">
+          <div className="rounded-3xl border border-line bg-surface px-6 py-12 text-center md:px-12">
+            <h2 className="font-display text-2xl font-bold text-ink md:text-3xl">
+              See it working for yourself
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-mute">
+              Browse the seeded catalogue, sign in as a demo seller or admin, and walk the whole
+              flow — search, checkout, download, review.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link href="/explore" className="btn btn-volt btn-md gap-2 px-6">
+                Explore products <ArrowRight size={16} />
+              </Link>
+              <Link href="/contact" className="btn btn-outline-dark btn-md px-6">
+                Contact us
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  );
+}
