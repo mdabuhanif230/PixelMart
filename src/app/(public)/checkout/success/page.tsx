@@ -121,3 +121,80 @@ function SuccessView() {
         </p>
       </div>
 
+      {/* order card */}
+      <div className="card-flat mt-8 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-2/60 px-6 py-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.14em] text-faint">Order number</p>
+            <p className="font-display text-lg font-bold text-ink">{order.orderNumber}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-[11px] uppercase tracking-[0.14em] text-faint">Paid</p>
+            <p className="font-display text-lg font-bold text-volt">{formatMoney(order.total)}</p>
+          </div>
+          <span className="rounded-lg bg-success/15 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-success">
+            {order.status}
+          </span>
+        </div>
+
+        <ul className="divide-y divide-line">
+          {order.items.map((item) => (
+            <li key={item._id} className="flex flex-wrap items-center gap-4 px-6 py-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={mediaUrlSafe(item.thumbnail)}
+                alt={item.title}
+                className="h-14 w-16 shrink-0 rounded-lg border border-line object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-1 font-display text-sm font-semibold text-ink">{item.title}</p>
+                <p className="mt-0.5 text-xs text-mute">
+                  {formatMoney(item.discountPrice && item.discountPrice > 0 ? item.discountPrice : item.price)} × {item.quantity}
+                </p>
+              </div>
+              <button
+                onClick={() => download(item._id, item.title)}
+                disabled={downloading === item._id}
+                className="btn btn-volt btn-sm gap-1.5"
+              >
+                {downloading === item._id ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <Download size={14} />
+                )}
+                {downloading === item._id ? "Preparing…" : "Download"}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="border-t border-line px-6 py-4 text-xs text-faint">
+          {formatDate(order.createdAt)} · {order.payment.cardBrand && `${order.payment.cardBrand} ···· ${order.payment.last4}`}
+        </div>
+      </div>
+
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <Link href="/dashboard/buyer/purchases" className="btn btn-volt btn-md gap-2 px-6">
+          Go to my purchases <ArrowRight size={16} />
+        </Link>
+        <Link href="/explore" className="btn btn-outline-dark btn-md px-6">
+          Keep browsing
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default function CheckoutSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <span className="loading loading-spinner loading-lg text-volt" />
+        </div>
+      }
+    >
+      <SuccessView />
+    </Suspense>
+  );
+}
