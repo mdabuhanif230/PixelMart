@@ -343,3 +343,189 @@ export default function ProductDetailsPage() {
 /* Reviews                                                             */
 /* ------------------------------------------------------------------ */
 
+function ReviewsBlock({ productId, sellerId }: { productId: string; sellerId: string }) {
+  const { data, isLoading, refetch } = useProductReviews(productId);
+  const { isAuthenticated, user } = useSession();
+  const [editing, setEditing] = useState<Review | null>(null);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const viewerReview = data?.viewerReview ?? null;
+  const canReview =
+    data?.viewerCanReview && isAuthenticated && user?.role === "buyer" && !viewerReview && String(sellerId) !== String(user?.id);
+
+  const startEdit = (review: Review) => {
+    setEditing(review);
+    setRating(review.rating);
+    setComment(review.comment);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (comment.trim().length < 5) {
+      toast.warning("Too short", "Write at least 5 characters.");
+      return;
+    }
+    setBusy(true);
+    try {
+      if (editing) {
+        await api.put(`/reviews/${editing._id}`, { rating, comment: comment.trim() });
+        toast.success("Review updated");
+      } else {
+        await api.post("/reviews", { productId, rating, comment: comment.trim() });
+        toast.success("Review published", "Thanks for helping other buyers!");
+      }
+      setComment("");
+      setEditing(null);
+      await refetch();
+    } catch (err) {
+      toast.error("Could not save review", (err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (review: Review) => {
+    const ok = await toast.confirm("Delete this review?", "This cannot be undone.", "Delete");
+    if (!ok) return;
+    try {
+      await api.delete(`/reviews/${review._id}`);
+      toast.success("Review deleted");
+      await refetch();
+    } catch (err) {
+      toast.error("Could not delete", (err as Error).message);
+    }
+  };
+
+  const reviews = data?.reviews ?? [];
+
+  return (
+    <section aria-label="Customer reviews">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-lg font-semibold text-ink">
+          Reviews{" "}
+          <span className="text-mute">({data?.stats.count ?? 0})</span>
+        </h2>
+        {data && <Rating value={data.stats.average} count={data.stats.count} size={16} />}
+      </div>
+
+      {/* form */}
+      {canReview && (
+        <form ref={formRef} onSubmit={submit} className="card-flat mt-5 p-5">
+          <p className="text-sm font-medium text-ink">
+            {editing ? "Edit your review" : "You purchased this product — share your experience"}
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="flex gap-1" role="radiogroup" aria-label="Rating">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  role="radio"
+                  aria-checked={rating === star}
+                  onClick={() => setRating(star)}
+                  className={cn(
+                    "text-xl transition-transform hover:scale-110",
+                    star <= rating ? "text-warning" : "text-line"
+                  )}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+            <span className="text-sm text-mute">{rating}/5</span>
+          </div>
+          <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            rows={3}
+            maxLength={1000}
+            placeholder="What worked well? Any gotchas?"
+            className="input-dark mt-3 w-full px-4 py-3 text-sm"
+          />
+          <div className="mt-3 flex gap-2">
+            <button type="submit" disabled={busy} className="btn btn-volt btn-sm gap-1.5">
+              {busy && <span className="loading loading-spinner loading-xs" />}
+              {editing ? "Update review" : "Publish review"}
+            </button>
+            {editing && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(null);
+                  setComment("");
+                }}
+                className="btn btn-outline-dark btn-sm"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {!isAuthenticated && (
+        <p className="mt-4 text-sm text-mute">
+          <Link href={`/login?redirect=${encodeURIComponent(`/products/${productId}`)}`} className="text-volt">
+            Log in
+          </Link>{" "}
+          to see if you can review this product.
+        </p>
+      )}
+
+      {/* list */}
+      <div className="mt-5 space-y-3">
+        {isLoading ? (
+          <Spinner label="Loading reviews" />
+        ) : reviews.length === 0 ? (
+          <p className="card-flat px-5 py-8 text-center text-sm text-mute">
+            No reviews yet — verified purchasers can be the first.
+          </p>
+        ) : (
+          <AnimatePresence initial={false}>
+            {reviews.map((review) => (
+              <motion.figure
+                key={review._id}
+                layout
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="card-flat p-5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-iris/20 text-xs font-bold text-ink">
+                      {review.reviewerName?.[0]?.toUpperCase()}
+                    </span>
+                    <div>
+                      <figcaption className="text-sm font-semibold text-ink">{review.reviewerName}</figcaption>
+                      <p className="text-[11px] text-faint">{formatDate(review.createdAt)}</p>
+                    </div>
+                  </div>
+                  <Rating value={review.rating} size={13} />
+                </div>
+                <blockquote className="mt-3 text-sm leading-relaxed text-mute">{review.comment}</blockquote>
+                {review.viewerOwns && (
+                  <div className="mt-3 flex gap-2 border-t border-line pt-3">
+                    <button onClick={() => startEdit(review)} className="btn btn-ghost btn-xs gap-1 text-mute">
+                      <Pencil size={12} /> Edit
+                    </button>
+                    <button
+                      onClick={() => remove(review)}
+                      className="btn btn-ghost btn-xs gap-1 text-danger"
+                    >
+                      <Trash2 size={12} /> Delete
+                    </button>
+                  </div>
+                )}
+              </motion.figure>
+            ))}
+          </AnimatePresence>
+        )}
+      </div>
+    </section>
+  );
+}
