@@ -69,3 +69,59 @@ export default function CreatorProfilePage() {
               {creator.bio && <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mute">{creator.bio}</p>}
             </div>
 
+            <dl className="grid w-full grid-cols-3 gap-3 md:w-auto">
+              {[
+                { label: "Products", value: stats.productCount },
+                { label: "Sales", value: stats.totalSales },
+                { label: "Rating", value: Number(stats.avgRating ?? 0).toFixed(1) },
+              ].map((stat) => (
+                <div key={stat.label} className="rounded-xl border border-line bg-surface-2/60 px-4 py-3 text-center">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-faint">{stat.label}</dt>
+                  <dd className="mt-1 flex items-center justify-center gap-1 font-display text-xl font-bold text-ink">
+                    {stat.label === "Rating" && <Star size={14} className="fill-warning text-warning" />}
+                    {stat.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Reveal>
+
+        {/* products */}
+        <div className="mt-10">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Listings</span>
+              <h2 className="section-title">
+                Products by {creator.name.split(" ")[0]}{" "}
+                <span className="text-mute">({pagination?.total ?? products.length})</span>
+              </h2>
+            </div>
+            <span className="flex items-center gap-2 text-sm text-mute">
+              <Rating value={stats.avgRating} count={pagination?.total} size={14} />
+            </span>
+          </div>
+
+          {products.length === 0 ? (
+            <div className="mt-8">
+              <EmptyState
+                icon={<Package size={22} />}
+                title="No products yet"
+                description="This creator hasn't published anything to the marketplace."
+                action={{ href: "/explore", label: "Browse everything else" }}
+              />
+            </div>
+          ) : (
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {products.map((product, i) => (
+                <Reveal key={product._id} delay={Math.min(i * 0.05, 0.25)}>
+                  <ProductCard product={product} showSales className="h-full" />
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
