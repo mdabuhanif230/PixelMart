@@ -90,3 +90,67 @@ export function NotificationCenter() {
         )}
       </button>
 
+      {open && (
+        <section
+          role="dialog"
+          aria-label="PixelMart updates"
+          className="absolute right-0 top-[calc(100%+0.65rem)] z-[70] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
+        >
+          <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-4">
+            <div>
+              <p className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+                <Sparkles size={15} className="text-volt" /> PixelMart updates
+              </p>
+              <p className="mt-1 text-xs text-faint">Account and marketplace activity</p>
+            </div>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={markAllAsRead}
+                className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-volt transition-colors hover:bg-volt/10"
+              >
+                <Check size={13} /> Mark read
+              </button>
+            )}
+          </div>
+
+          <ul className="max-h-[min(24rem,65vh)] overflow-y-auto">
+            {notifications.length === 0 ? (
+              <li className="px-5 py-8 text-center">
+                <Bell size={20} className="mx-auto text-faint" />
+                <p className="mt-2 text-sm font-semibold text-ink">You&apos;re all caught up</p>
+                <p className="mt-1 text-xs text-mute">New account activity will appear here.</p>
+              </li>
+            ) : (
+              notifications.map((notification) => (
+                <li key={notification._id} className="border-b border-line last:border-b-0">
+                  <Link
+                    href={notification.href || "/explore"}
+                    onClick={() => openNotification(notification)}
+                    className="flex gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2"
+                  >
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-volt/10 text-volt">
+                      {iconFor(notification.type)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-semibold text-ink">{notification.title}</span>
+                        {!notification.read && isAuthenticated && (
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-volt" aria-label="Unread" />
+                        )}
+                      </span>
+                      <span className="mt-1 block text-xs leading-relaxed text-mute">{notification.message}</span>
+                      <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
+                        View update <ArrowUpRight size={11} />
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))
+            )}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
