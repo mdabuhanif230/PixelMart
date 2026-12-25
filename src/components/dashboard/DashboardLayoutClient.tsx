@@ -175,3 +175,97 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   // role defaults to buyer while the session loads — RequireAuth corrects it
   const role: UserRole = user?.role ?? "buyer";
 
+  return (
+    <RequireAuth>
+      <div className="flex min-h-screen bg-obsidian">
+        {/* fixed sidebar (desktop) */}
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-surface lg:block">
+          <SidebarContent role={role} name={user?.name} email={user?.email} image={user?.image} />
+        </aside>
+
+        {/* mobile drawer */}
+        {drawer && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <div className="absolute inset-0 bg-obsidian/80 backdrop-blur-sm" onClick={() => setDrawer(false)} />
+            <div className="absolute inset-y-0 left-0 w-72 border-r border-line bg-surface">
+              <button
+                onClick={() => setDrawer(false)}
+                aria-label="Close menu"
+                className="btn btn-circle btn-ghost absolute right-2 top-3 z-10 text-mute"
+              >
+                <X size={17} />
+              </button>
+              <SidebarContent
+                role={role}
+                name={user?.name}
+                email={user?.email}
+                image={user?.image}
+                onNavigate={() => setDrawer(false)}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* main column */}
+        <div className="flex min-w-0 flex-1 flex-col lg:ml-64">
+          {/* dashboard navbar */}
+          <header className="sticky top-0 z-30 border-b border-line bg-obsidian/90 backdrop-blur-xl">
+            <div className="flex h-16 items-center justify-between gap-3 px-4 md:px-6">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setDrawer(true)}
+                  aria-label="Open menu"
+                  className="btn btn-circle btn-ghost border border-line lg:hidden"
+                >
+                  <Menu size={17} />
+                </button>
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-bold text-ink md:text-base">
+                    {role === "admin" ? "Admin Console" : role === "seller" ? "Seller Studio" : "Buyer Hub"}
+                  </p>
+                  <DashboardDateSlot />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <ThemeToggle />
+                <NotificationCenter />
+                <Link
+                  href={role === "admin" ? "/dashboard/admin" : dashboardPath(role)}
+                  className="btn btn-ghost btn-sm hidden gap-1.5 text-mute sm:flex"
+                >
+                  <LayoutDashboard size={14} /> Home
+                </Link>
+                <Link href="/" className="btn btn-outline-dark btn-sm gap-1.5">
+                  <Store size={14} /> <span className="hidden sm:inline">View marketplace</span>
+                </Link>
+                <span className={cn("hidden rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wider md:inline", roleBadge[role].cls)}>
+                  {roleBadge[role].label}
+                </span>
+                <button onClick={handleLogout} className="btn btn-ghost btn-sm gap-1.5 text-danger" aria-label="Logout">
+                  <LogOut size={15} />
+                  <span className="hidden md:inline">Logout</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* page content */}
+          <main className="flex-1 px-4 py-7 md:px-8 md:py-9">{children}</main>
+
+          {/* dashboard footer */}
+          <footer className="border-t border-line px-4 py-4 md:px-6">
+            <div className="flex flex-col items-center justify-between gap-2 text-[11px] text-faint sm:flex-row">
+              <p>PixelMart Dashboard · {role.charAt(0).toUpperCase() + role.slice(1)} area</p>
+              <div className="flex gap-4">
+                <Link href="/terms" className="transition-colors hover:text-mute">Terms</Link>
+                <Link href="/privacy" className="transition-colors hover:text-mute">Privacy</Link>
+                <Link href="/contact" className="transition-colors hover:text-mute">Help</Link>
+              </div>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </RequireAuth>
+  );
+}
