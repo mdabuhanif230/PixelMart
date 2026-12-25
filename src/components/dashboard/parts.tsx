@@ -80,3 +80,69 @@ export function Panel({
 
 /* --------------------------- page heading -------------------------- */
 
+export function DashboardHeading({
+  eyebrow,
+  title,
+  description,
+  action,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span className="eyebrow">{eyebrow}</span>
+        <h1 className="mt-2 font-display text-[clamp(1.6rem,3.4vw,2.3rem)] font-bold leading-tight text-ink">
+          {title}
+        </h1>
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-mute">{description}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/* ---------------------------- table shell -------------------------- */
+
+export function TableWrap({ children }: { children: ReactNode }) {
+  return (
+    <div className="-mx-5 overflow-x-auto px-5">
+      <table className="table-obsidian table w-full min-w-[640px]">{children}</table>
+    </div>
+  );
+}
+
+export function StatusPill({ status }: { status: string }) {
+  const cls = {
+    paid: "bg-success/15 text-success",
+    approved: "bg-success/15 text-success",
+    active: "bg-success/15 text-success",
+    pending: "bg-warning/15 text-warning",
+    failed: "bg-danger/12 text-danger",
+    rejected: "bg-danger/12 text-danger",
+    cancelled: "bg-surface-2 text-mute",
+    blocked: "bg-danger/12 text-danger",
+    refunded: "bg-iris/18 text-iris",
+  }[status] ?? "bg-surface-2 text-mute";
+
+  return (
+    <span className={cn("inline-flex rounded-md px-2 py-1 text-[10.5px] font-bold uppercase tracking-wider", cls)}>
+      {status}
+    </span>
+  );
+}
+
+/* --------------------------- empty rows ---------------------------- */
+
+export function TableEmpty({ colSpan, text = "Nothing to show yet." }: { colSpan: number; text?: string }) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="py-10 text-center text-sm text-faint">
+        {text}
+      </td>
+    </tr>
+  );
+}
