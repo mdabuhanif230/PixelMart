@@ -86,3 +86,70 @@ export function TrendChart({
   );
 }
 
+/** Category / status distribution bars. */
+export function BarsChart({
+  data,
+  labelKey,
+  valueKey,
+  color = IRIS,
+}: {
+  data: Array<Record<string, string | number>>;
+  labelKey: string;
+  valueKey: string;
+  color?: string;
+}) {
+  if (!data?.length) return <Empty />;
+  return (
+    <div className="h-64 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 6, right: 8, left: -22, bottom: 0 }}>
+          <CartesianGrid stroke="#24242e" strokeDasharray="3 3" vertical={false} />
+          <XAxis dataKey={labelKey} {...axis} interval={0} angle={-18} textAnchor="end" height={54} />
+          <YAxis {...axis} width={44} />
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+          <Bar dataKey={valueKey} fill={color} radius={[6, 6, 0, 0]} maxBarSize={42} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Role / share donut. */
+export function DonutChart({
+  data,
+  nameKey,
+  valueKey,
+}: {
+  data: Array<Record<string, string | number>>;
+  nameKey: string;
+  valueKey: string;
+}) {
+  if (!data?.length) return <Empty />;
+  return (
+    <div className="h-64 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={data}
+            dataKey={valueKey}
+            nameKey={nameKey}
+            innerRadius="58%"
+            outerRadius="86%"
+            paddingAngle={3}
+            stroke="#0b0b0f"
+          >
+            {data.map((_, i) => (
+              <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+            ))}
+          </Pie>
+          <Tooltip contentStyle={tooltipStyle} />
+          <Legend
+            wrapperStyle={{ fontSize: 11, color: "#9b9ba8" }}
+            iconType="circle"
+            iconSize={8}
+          />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
