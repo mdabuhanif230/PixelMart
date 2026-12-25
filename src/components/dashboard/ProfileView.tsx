@@ -278,3 +278,166 @@ function ProfileContent({
               </div>
             </div>
 
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="pname" className="label-dark mb-1.5 block">Full name</label>
+                <input id="pname" value={form.name} onChange={(e) => set("name", e.target.value)} className="input-dark h-11 w-full px-4 text-sm" maxLength={80} />
+              </div>
+              <div>
+                <label htmlFor="pphone" className="label-dark mb-1.5 block">Phone</label>
+                <input id="pphone" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+8801…" className="input-dark h-11 w-full px-4 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="pbio" className="label-dark mb-1.5 block">Bio</label>
+              <textarea id="pbio" rows={3} maxLength={500} value={form.bio} onChange={(e) => set("bio", e.target.value)} placeholder="A line or two about you…" className="input-dark w-full px-4 py-3 text-sm" />
+              <p className="mt-1 text-right text-[11px] text-faint">{form.bio.length}/500</p>
+            </div>
+
+            <details className="group rounded-xl border border-line bg-surface-2/30 px-4 py-3">
+              <summary className="cursor-pointer list-none text-xs font-medium text-mute marker:hidden">
+                Prefer a hosted photo? Add an image URL
+              </summary>
+              <div className="pt-3">
+                <label htmlFor="pimage" className="label-dark mb-1.5 block">Photo URL</label>
+                <input
+                  id="pimage"
+                  type="url"
+                  value={form.image}
+                  onChange={(e) => {
+                    set("image", e.target.value);
+                    setPhoto(null);
+                  }}
+                  placeholder="https://ibb.co/… or https://i.ibb.co/…"
+                  className="input-dark h-11 w-full px-4 text-sm"
+                />
+                <p className="mt-1.5 text-[11px] text-faint">
+                  imgbb share links are automatically converted to the direct image URL.
+                </p>
+              </div>
+            </details>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+              <p className="text-[11px] text-faint">Your changes update your public PixelMart profile.</p>
+              <button type="submit" disabled={saving} className="btn btn-volt btn-md gap-2">
+                {saving ? <span className="loading loading-spinner loading-xs" /> : <Save size={15} />}
+                {saving ? "Saving…" : "Save changes"}
+              </button>
+            </div>
+          </form>
+        </Panel>
+
+        <div className="space-y-6">
+          <Panel
+            title="Change password"
+            subtitle="Keep your account access secure"
+            delay={0.05}
+            action={<ShieldCheck size={17} className="text-volt" />}
+          >
+            <p className="mb-4 rounded-xl border border-iris/15 bg-iris/5 px-3.5 py-3 text-xs leading-relaxed text-mute">
+              Use at least 6 characters, including uppercase and lowercase letters.
+            </p>
+            <form onSubmit={changePassword} className="space-y-3">
+              {[
+                { key: "current" as const, label: "Current password", ph: "Enter current password", autoComplete: "current-password" },
+                { key: "next" as const, label: "New password", ph: "At least 6 characters", autoComplete: "new-password" },
+                { key: "confirm" as const, label: "Confirm new password", ph: "Re-enter new password", autoComplete: "new-password" },
+              ].map((field) => (
+                <div key={field.key}>
+                  <label htmlFor={`pw-${field.key}`} className="label-dark mb-1.5 block">{field.label}</label>
+                  <input
+                    id={`pw-${field.key}`}
+                    type="password"
+                    autoComplete={field.autoComplete}
+                    value={pw[field.key]}
+                    onChange={(e) => setPw((p) => ({ ...p, [field.key]: e.target.value }))}
+                    placeholder={field.ph}
+                    className="input-dark h-10 w-full px-3.5 text-sm"
+                  />
+                </div>
+              ))}
+              <button type="submit" disabled={pwBusy} className="btn btn-outline-dark btn-sm mt-1 w-full gap-1.5">
+                {pwBusy ? <span className="loading loading-spinner loading-xs" /> : <KeyRound size={14} />}
+                Update password
+              </button>
+            </form>
+          </Panel>
+
+          <Panel title="Account session" subtitle="Manage access to this device" delay={0.08}>
+            <div className="rounded-xl border border-line bg-surface-2/40 p-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Signed in as</p>
+              <p className="mt-1 truncate text-sm font-medium text-ink">{user?.email}</p>
+              <p className="mt-3 flex items-center gap-1.5 text-[11px] text-success">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" /> Active session
+              </p>
+            </div>
+            <div className="mt-3 space-y-2">
+              <button onClick={logoutEverywhere} className="btn btn-outline-dark btn-sm w-full gap-1.5 text-danger">
+                <LogOut size={14} /> Sign out everywhere
+              </button>
+              <Link href={dashboardPath(role)} className="btn btn-ghost btn-sm w-full">
+                ← Back to overview
+              </Link>
+            </div>
+          </Panel>
+        </div>
+      </div>
+
+      {role === "seller" && <SellerPublicProfile userId={user.id} />}
+    </>
+  );
+}
+
+/** Seller profile requirement: show the public creator page and approved listings. */
+function SellerPublicProfile({ userId }: { userId: string }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["creator-profile", userId],
+    queryFn: () =>
+      api.get<{
+        creator: { name: string; bio?: string; stats: { productCount: number } };
+        products: Array<{ _id: string; name: string; price: number; thumbnail: string }>;
+      }>(`/creators/${userId}`, { anonymous: true }),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const listings = data?.products ?? [];
+  return (
+    <Panel
+      title="Your public seller profile"
+      subtitle="What buyers see when they visit your creator page"
+      action={
+        <Link href={`/creators/${userId}`} className="btn btn-outline-dark btn-xs gap-1.5">
+          View public profile <Sparkles size={12} />
+        </Link>
+      }
+    >
+      {isLoading ? (
+        <p className="text-xs text-faint">Loading your public listings…</p>
+      ) : listings.length === 0 ? (
+        <p className="text-xs text-mute">
+          No approved listings yet. Once an admin approves a product, it appears here and on your public profile.
+        </p>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {listings.slice(0, 3).map((product) => (
+            <Link
+              key={product._id}
+              href={`/products/${product._id}`}
+              className="flex items-center gap-3 rounded-xl border border-line bg-surface-2/40 p-2.5 transition-colors hover:border-volt/50"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={mediaUrlSafe(product.thumbnail)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-semibold text-ink">{product.name}</span>
+                <span className="text-[11px] text-volt">{formatMoney(product.price)}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </Panel>
+  );
+}
