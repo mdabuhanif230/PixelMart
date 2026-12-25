@@ -199,3 +199,117 @@ export function useAdminStats() {
   });
 }
 
+export function useMyProducts(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["seller", "products", params],
+    queryFn: () =>
+      api.get<{ products: Product[]; pagination: Pagination }>("/products/seller/products", { query: params }),
+  });
+}
+
+export function useSellerSales(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["seller", "sales", params],
+    queryFn: () =>
+      api.get<{
+        rows: Array<{
+          orderId: string;
+          orderNumber: string;
+          date: string;
+          product: { _id: string; name: string; thumbnail: string };
+          quantity: number;
+          gross: number;
+          commission: number;
+          net: number;
+        }>;
+        totals: { gross: number; commission: number; net: number };
+        pagination: Pagination;
+      }>("/sellers/sales", { query: params }),
+  });
+}
+
+export function useSellerReviews(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["seller", "reviews", params],
+    queryFn: () =>
+      api.get<{ reviews: Review[]; myProducts: Array<{ _id: string; name?: string }>; pagination: Pagination }>(
+        "/reviews/seller",
+        { query: params }
+      ),
+  });
+}
+
+export function useAdminUsers(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["admin", "users", params],
+    queryFn: () =>
+      api.get<{ users: AdminUser[]; pagination: Pagination; roleCounts: Array<{ _id: string; count: number }> }>(
+        "/admin/users",
+        { query: params }
+      ),
+  });
+}
+
+export function useAdminOrders(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["admin", "orders", params],
+    queryFn: () => api.get<{ orders: Order[]; pagination: Pagination }>("/orders/admin/orders", { query: params }),
+  });
+}
+
+export function useAdminPayments(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["admin", "payments", params],
+    queryFn: () => api.get<{ payments: PaymentRow[]; pagination: Pagination }>("/payments/admin/payments", { query: params }),
+  });
+}
+
+export function useAdminProducts(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["admin", "products", params],
+    queryFn: () =>
+      api.get<{ products: Product[]; pagination: Pagination; byStatus: Array<{ _id: string; count: number }> }>(
+        "/admin/products",
+        { query: params }
+      ),
+  });
+}
+
+export function useAdminApplications(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["admin", "applications", params],
+    queryFn: () =>
+      api.get<{
+        applications: SellerApplication[];
+        counts: Array<{ _id: string; count: number }>;
+        pagination: Pagination;
+      }>("/admin/applications", { query: params }),
+  });
+}
+
+export function useAdminReviews(params: Record<string, string | number | undefined> = {}) {
+  return useQuery({
+    queryKey: ["admin", "reviews", params],
+    queryFn: () => api.get<{ reviews: Review[]; pagination: Pagination }>("/reviews/admin", { query: params }),
+  });
+}
+
+/* ------------------------------ mutations ----------------------------- */
+
+export function useInvalidate(...keys: string[]) {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: keys as [string, ...string[]] });
+}
+
+export function useToggleWishlist() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, add }: { productId: string; add: boolean }) =>
+      add ? api.post(`/wishlist/${productId}`) : api.delete(`/wishlist/${productId}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["wishlist"] });
+      qc.invalidateQueries({ queryKey: ["product"] });
+      qc.invalidateQueries({ queryKey: ["me"] });
+    },
+  });
+}
