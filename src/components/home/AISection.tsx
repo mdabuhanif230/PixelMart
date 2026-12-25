@@ -151,3 +151,125 @@ export function AISection() {
                 </Link>
               </div>
 
+              <div className="space-y-2.5">
+                {recommended.map((product, i) => (
+                  <motion.div
+                    key={product._id}
+                    initial={{ opacity: 0, x: 8 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.3, delay: i * 0.04 }}
+                  >
+                    <Link
+                      href={`/products/${product._id}`}
+                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-surface p-2 transition-colors hover:border-volt/50"
+                    >
+                      <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={mediaUrlSafe(product.thumbnail)}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[10px] uppercase tracking-wide text-faint">
+                          {product.categoryName}
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs font-semibold text-ink group-hover:text-volt">
+                          {product.name}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs font-bold text-ink">
+                        {formatMoney(product.discountPrice ?? product.price)}
+                      </span>
+                    </Link>
+                  </motion.div>
+                ))}
+                {picksLoading && (
+                  <p className="rounded-xl border border-line px-4 py-8 text-center text-xs text-faint">
+                    Loading product picks…
+                  </p>
+                )}
+                {!picksLoading && recommended.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-xs text-faint">
+                    {picksError
+                      ? "Could not load product picks right now. Please try Explore."
+                      : "No approved products are available yet. Check back soon."}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+
+      {/* recommendation results */}
+      <div className="mt-8">
+        <AnimatePresence mode="wait">
+          {loading && (
+            <motion.div
+              key="loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex flex-col items-center gap-3 py-10 text-mute"
+            >
+              <span className="loading loading-spinner loading-lg text-volt" />
+              <p className="flex items-center gap-2 text-sm">
+                <Cpu size={14} className="text-volt" /> Analyzing the live catalogue…
+              </p>
+            </motion.div>
+          )}
+
+          {error && !loading && (
+            <motion.div
+              key="error"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              role="alert"
+              className="mx-auto flex max-w-xl items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3.5 text-sm text-warning"
+            >
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </motion.div>
+          )}
+
+          {data && !loading && data.products.length > 0 && (
+            <motion.div
+              key="results"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+            >
+              <p className="mb-5 flex flex-wrap items-center justify-center gap-2 text-sm text-mute">
+                <span
+                  className={`rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                    data.source === "ai" ? "bg-volt/15 text-volt" : "bg-surface-2 text-mute"
+                  }`}
+                >
+                  {data.source === "ai" ? "AI match" : "Local ranking"}
+                </span>
+                {data.reason}
+              </p>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {data.products.map((product, i) => (
+                  <motion.div
+                    key={product._id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.06 }}
+                  >
+                    <ProductCard product={product} className="h-full" />
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
