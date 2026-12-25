@@ -191,3 +191,160 @@ export function BuyerPurchases() {
         }
       />
 
+      {isLoading ? (
+        <Spinner label="Loading purchases" />
+      ) : orders.length === 0 ? (
+        <EmptyState
+          title="No orders here"
+          description={status === "all" ? "Your purchases will appear here after checkout." : `No ${status} orders found.`}
+          action={{ href: "/explore", label: "Browse products" }}
+        />
+      ) : (
+        <div className="space-y-4">
+          {productUpdates.length > 0 && (
+            <div className="rounded-xl border border-volt/30 bg-volt/10 px-4 py-3 text-sm text-ink" role="status">
+              <p className="flex items-center gap-2 font-semibold text-volt">
+                <BellRing size={15} /> Product update{productUpdates.length > 1 ? "s" : ""} available
+              </p>
+              <ul className="mt-2 space-y-1 text-xs text-mute">
+                {productUpdates.slice(0, 3).map((n) => (
+                  <li key={n._id}>{n.message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {orders.map((order, i) => (
+            <Reveal key={order._id} delay={Math.min(i * 0.04, 0.2)}>
+              <div className="card-flat overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-2/50 px-5 py-3.5">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.14em] text-faint">Order</p>
+                      <p className="font-mono text-sm font-semibold text-ink">{order.orderNumber}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.14em] text-faint">Total</p>
+                      <p className="font-display text-sm font-bold text-ink">{formatMoney(order.total)}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.14em] text-faint">Date</p>
+                      <p className="text-xs text-mute">{formatDate(order.createdAt)}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {order.payment.cardBrand && (
+                      <span className="text-[11px] text-faint">
+                        {order.payment.cardBrand} ···· {order.payment.last4}
+                      </span>
+                    )}
+                    <StatusPill status={order.status} />
+                  </div>
+                </div>
+
+                <ul className="divide-y divide-line">
+                  {order.items.map((item) => (
+                    <li key={item._id} className="flex flex-wrap items-center gap-4 px-5 py-4">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={mediaUrlSafe(item.thumbnail)} alt="" className="h-12 w-14 shrink-0 rounded-lg border border-line object-cover" />
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-1 text-sm font-medium text-ink">{item.title}</p>
+                        <p className="text-xs text-faint">
+                          {formatMoney(item.discountPrice && item.discountPrice > 0 ? item.discountPrice : item.price)} × {item.quantity}
+                        </p>
+                      </div>
+                      {order.status === "paid" ? (
+                        <button
+                          onClick={() => download(order._id, item._id, item.title)}
+                          disabled={downloading === item._id}
+                          className="btn btn-volt btn-sm gap-1.5"
+                        >
+                          {downloading === item._id ? (
+                            <span className="loading loading-spinner loading-xs" />
+                          ) : (
+                            <Download size={13} />
+                          )}
+                          {downloading === item._id ? "Preparing…" : "Download"}
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-faint">unlocks after payment</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+
+          {data?.pagination && (
+            <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/buyer/purchases" query={{ status }} />
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/* =============================== reviews ============================== */
+
+export function BuyerReviews() {
+  const [page] = usePageParam();
+  const { data, isLoading, refetch } = useMyReviews({ page });
+  const reviews = data?.reviews ?? [];
+
+  const remove = async (id: string) => {
+    const ok = await toast.confirm("Delete this review?", "Other buyers lose this feedback.", "Delete");
+    if (!ok) return;
+    try {
+      await api.delete(`/reviews/${id}`);
+      toast.success("Review deleted");
+      await refetch();
+    } catch (err) {
+      toast.error("Could not delete", (err as Error).message);
+    }
+  };
+
+  return (
+    <>
+      <DashboardHeading
+        eyebrow="My reviews"
+        title="Feedback you've published"
+        description="Reviews written on products you purchased — editable or removable any time."
+      />
+
+      {isLoading ? (
+        <Spinner label="Loading reviews" />
+      ) : reviews.length === 0 ? (
+        <EmptyState
+          icon={<Star size={22} />}
+          title="No reviews yet"
+          description="After buying a product you can rate it from the product page — your review appears here."
+          action={{ href: "/dashboard/buyer/purchases", label: "Go to purchases" }}
+        />
+      ) : (
+        <div className="space-y-4">
+          {reviews.map((review) => (
+            <div key={review._id} className="card-flat p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-ink">{review.productName}</p>
+                  <div className="mt-1.5 flex items-center gap-3">
+                    <Rating value={review.rating} size={14} />
+                    <span className="text-[11px] text-faint">{formatDate(review.createdAt)}</span>
+                  </div>
+                </div>
+                <button onClick={() => remove(review._id)} className="btn btn-ghost btn-xs text-danger">
+                  Delete
+                </button>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-mute">{review.comment}</p>
+            </div>
+          ))}
+
+          {data?.pagination && (
+            <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/buyer/reviews" />
+          )}
+        </div>
+      )}
+    </>
+  );
+}
