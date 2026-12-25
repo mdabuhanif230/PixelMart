@@ -109,3 +109,66 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   return data as T;
 }
 
+export const api = {
+  get: <T = unknown>(path: string, options?: RequestOptions) =>
+    apiRequest<T>(path, { ...options, method: "GET" }),
+  post: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) =>
+    apiRequest<T>(path, { ...options, method: "POST", body }),
+  put: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) =>
+    apiRequest<T>(path, { ...options, method: "PUT", body }),
+  patch: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) =>
+    apiRequest<T>(path, { ...options, method: "PATCH", body }),
+  delete: <T = unknown>(path: string, body?: unknown, options?: RequestOptions) =>
+    apiRequest<T>(path, { ...options, method: "DELETE", body }),
+  upload: <T = unknown>(path: string, formData: FormData, options?: RequestOptions) =>
+    apiRequest<T>(path, { ...options, method: "POST", formData }),
+};
+
+/**
+ * Authenticated file download (private product files).
+ * Fetches with the JWT, then triggers a browser save with the server's filename.
+ */
+export async function downloadFile(path: string, fallbackName: string) {
+  const token = await getToken();
+  const url = API_URL + (path.startsWith("/") ? path : `/${path}`);
+  let response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+
+  if (response.status === 401) {
+    clearToken();
+    const fresh = await fetchToken();
+    response = await fetch(url, { headers: fresh ? { Authorization: `Bearer ${fresh}` } : {} });
+  }
+  if (!response.ok) {
+    const text = await response.text().catch(() => "");
+    let message = `Download failed (${response.status})`;
+    try {
+      message = JSON.parse(text).message ?? message;
+    } catch {
+      /* keep generic */
+    }
+    throw new ApiError(message, response.status);
+  }
+
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+  const filename = match ? decodeURIComponent(match[1]) : fallbackName;
+
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
+  return filename;
+}
+
+/** Absolute URL for server-hosted images (/uploads/... or remote links) */
+export function mediaUrl(path?: string | null): string {
+  if (!path) return "";
+  if (/^(https?:)?\/\//.test(path) || path.startsWith("data:") || path.startsWith("blob:")) return path;
+  const base = API_URL.replace(/\/api\/?$/, "");
+  return `${base}${path.startsWith("/") ? "" : "/"}${path}`;
+}
