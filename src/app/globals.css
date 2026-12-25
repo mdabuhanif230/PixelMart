@@ -586,3 +586,326 @@
   background-image: linear-gradient(96deg, #f3f8f2 4%, #a3e635 58%, #d2f28f 100%);
 }
 
+[data-theme="pixelmart-marketing"] .btn.btn-volt {
+  color: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px -12px rgba(8, 122, 62, 0.5);
+}
+
+[data-theme="pixelmart-marketing"] .btn.btn-volt:hover {
+  background-color: #064e32;
+  border-color: #064e32;
+  color: #ffffff;
+}
+
+[data-theme="pixelmart-marketing-dark"] .btn.btn-volt {
+  color: #14251d;
+  border-radius: 999px;
+}
+
+[data-theme="pixelmart-marketing-dark"] .btn.btn-volt:hover {
+  background-color: #c1f477;
+  border-color: #c1f477;
+  color: #14251d;
+}
+
+[data-theme="pixelmart-marketing"] .btn.btn-outline-dark {
+  border-color: #e5ede5;
+  background-color: #ffffff;
+  color: #14251d;
+}
+
+[data-theme="pixelmart-marketing"] .btn.btn-outline-dark:hover {
+  border-color: #087a3e;
+  background-color: #f0f8f0;
+  color: #064e32;
+}
+
+[data-theme="pixelmart-marketing-dark"] .btn.btn-outline-dark {
+  border-color: #31503e;
+  background-color: #1d3a2d;
+  color: #f3f8f2;
+}
+
+[data-theme="pixelmart-marketing-dark"] .btn.btn-outline-dark:hover {
+  border-color: #a3e635;
+  background-color: rgb(163 230 53 / 8%);
+  color: #a3e635;
+}
+
+[data-theme="pixelmart-marketing"] .google-sign-in-btn {
+  min-height: 2.75rem;
+  border: 1px solid #a8d5b4;
+  border-radius: 0.5rem;
+  background-color: #eaf6ed;
+  color: #064e32;
+  font-family: Arial, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+[data-theme="pixelmart-marketing"] .google-sign-in-btn:hover {
+  border-color: #087a3e;
+  background-color: #d9efdf;
+  color: #064e32;
+}
+
+[data-theme="pixelmart-marketing-dark"] .google-sign-in-btn {
+  min-height: 2.75rem;
+  border: 1px solid #56745d;
+  border-radius: 0.5rem;
+  background-color: #294737;
+  color: #f3f8f2;
+  font-family: Arial, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+[data-theme="pixelmart-marketing-dark"] .google-sign-in-btn:hover {
+  border-color: #a3e635;
+  background-color: #31503e;
+  color: #f3f8f2;
+}
+
+[data-public-theme] .google-sign-in-btn:focus-visible {
+  outline: 2px solid #4285f4;
+  outline-offset: 2px;
+}
+
+[data-theme="pixelmart-marketing-dark"] header {
+  background-color: rgb(23 49 38 / 96%);
+  border-color: #31503e;
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-announcement] {
+  border-color: #31503e;
+  background: linear-gradient(90deg, #193c2b, #214b32, #193c2b);
+  color: #e5f5cf;
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-home-hero] {
+  background: linear-gradient(180deg, #193a2b 0%, #102319 92%);
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-homepage] .market-card {
+  background-color: #173126;
+  border-color: #31503e;
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-homepage] [class*="bg-white"] {
+  background-color: #173126;
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-homepage] [class*="text-[#14251d]"],
+[data-theme="pixelmart-marketing-dark"] [data-homepage] [class*="text-[#18342c]"] {
+  color: #f3f8f2;
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-homepage] [class*="text-[#64746b]"],
+[data-theme="pixelmart-marketing-dark"] [data-homepage] [class*="text-[#53636a]"] {
+  color: #c0cec3;
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-home-why] > div,
+[data-theme="pixelmart-marketing-dark"] [data-ai-discovery] > div > div {
+  border-color: #31503e;
+  background-image: none;
+  background-color: #173126;
+  color: #f3f8f2;
+}
+
+[data-theme="pixelmart-marketing"] ::-webkit-scrollbar-thumb {
+  background: #c8d9c2;
+  border-color: #fafbf5;
+}
+
+[data-theme="pixelmart-marketing-dark"] ::-webkit-scrollbar-thumb {
+  background: #4a6654;
+  border-color: #102319;
+}
+
+/* Storefront-specific helpers */
+@layer components {
+  .market-section {
+    padding-block: 2.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .market-section {
+      padding-block: 3.5rem;
+    }
+  }
+
+  .market-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 3vw, 2.15rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    color: var(--color-ink);
+  }
+
+  .market-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px -22px rgba(30, 95, 50, 0.42);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.28s, box-shadow 0.28s;
+  }
+
+  .market-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--color-volt) 32%, var(--color-line));
+    box-shadow: 0 18px 38px -26px rgba(30, 95, 50, 0.48);
+  }
+
+  .market-link {
+    color: var(--color-volt);
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: gap 0.2s ease, color 0.2s ease;
+  }
+
+  .market-link:hover {
+    gap: 0.55rem;
+    color: var(--color-volt-dim);
+  }
+
+  .market-icon-tile {
+    display: flex;
+    height: 3rem;
+    width: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--color-volt) 10%, white);
+    color: var(--color-volt);
+  }
+
+  .market-underline {
+    position: relative;
+  }
+
+  @media (min-width: 768px) {
+    .market-underline {
+      white-space: nowrap;
+    }
+  }
+
+  .market-underline::after {
+    content: "";
+    position: absolute;
+    left: 1%;
+    right: 1%;
+    bottom: -0.07em;
+    height: 0.12em;
+    border-radius: 999px 999px 40% 60%;
+    background: #2fc763;
+    transform: rotate(-1.2deg);
+    pointer-events: none;
+  }
+}
+
+/* Dark marketing mode — keep the new light-first hero readable */
+[data-theme="pixelmart-marketing-dark"] [data-announcement] span {
+  color: #e5f5cf;
+}
+
+[data-theme="pixelmart-marketing-dark"] header nav[aria-label="Main"] > a,
+[data-theme="pixelmart-marketing-dark"] header nav[aria-label="Main"] > .dropdown > button,
+[data-theme="pixelmart-marketing-dark"] header a[aria-label="PixelMart home"] span,
+[data-theme="pixelmart-marketing-dark"] header a[href="/login"] {
+  color: #e7f2e9;
+}
+
+[data-theme="pixelmart-marketing-dark"] header nav[aria-label="Main"] > a:hover,
+[data-theme="pixelmart-marketing-dark"] header nav[aria-label="Main"] > .dropdown > button:hover,
+[data-theme="pixelmart-marketing-dark"] header a[href="/login"]:hover {
+  background-color: rgb(255 255 255 / 8%);
+  color: #a3e635;
+}
+
+[data-theme="pixelmart-marketing-dark"] header button[aria-label="Account menu"] {
+  color: #e7f2e9;
+}
+
+[data-theme="pixelmart-marketing-dark"] header button[aria-label="Account menu"]:hover {
+  background-color: rgb(255 255 255 / 10%);
+}
+
+[data-theme="pixelmart-marketing-dark"] header button[aria-label="Account menu"] .lucide-chevron-down {
+  color: #c9d8cc;
+}
+
+[data-theme="pixelmart-marketing-dark"] header button[aria-label="Account menu"] img,
+[data-theme="pixelmart-marketing-dark"] header button[aria-label="Account menu"] svg[role="img"] {
+  --tw-ring-color: rgb(163 230 53 / 45%);
+}
+
+[data-theme="pixelmart-marketing"] header .dropdown-content {
+  border-color: #e5ede5;
+  background-color: #ffffff;
+  color: #18342c;
+}
+
+[data-theme="pixelmart-marketing"] header .dropdown-content li > a,
+[data-theme="pixelmart-marketing"] header .dropdown-content li > button {
+  color: #18342c;
+}
+
+[data-theme="pixelmart-marketing-dark"] header .dropdown-content {
+  border-color: #31503e;
+  background-color: #1d3a2d;
+  color: #f3f8f2;
+}
+
+[data-theme="pixelmart-marketing-dark"] header .dropdown-content li > a,
+[data-theme="pixelmart-marketing-dark"] header .dropdown-content li > button,
+[data-theme="pixelmart-marketing-dark"] header .dropdown-content .menu-title {
+  color: #f3f8f2;
+}
+
+[data-theme="pixelmart-marketing-dark"] header .dropdown-content li > a:hover,
+[data-theme="pixelmart-marketing-dark"] header .dropdown-content li > button:hover {
+  background-color: #294737;
+  color: #a3e635;
+}
+
+[data-theme="pixelmart-marketing-dark"] header [aria-label="Mobile"] {
+  color: #f3f8f2;
+}
+
+[data-theme="pixelmart-marketing-dark"] header [data-mobile-nav-shell] {
+  border-color: #31503e;
+  background-color: #173126;
+}
+
+[data-theme="pixelmart-marketing-dark"] header [aria-label="Mobile"] a,
+[data-theme="pixelmart-marketing-dark"] header [aria-label="Mobile"] summary {
+  color: #e7f2e9;
+}
+
+[data-theme="pixelmart-marketing-dark"] header [aria-label="Mobile"] a:hover {
+  background-color: #294737;
+  color: #a3e635;
+}
+
+[data-theme="pixelmart-marketing-dark"] header [aria-label="Mobile"] input {
+  border-color: #31503e;
+  background-color: #102319;
+  color: #f3f8f2;
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-home-hero] p[class*="text-[#5d6e64]"],
+[data-theme="pixelmart-marketing-dark"] [data-home-hero] div[class*="text-[#5d6e64]"] {
+  color: #c0cec3;
+}
+
+[data-theme="pixelmart-marketing-dark"] [data-home-hero] a[href^="/explore?category="] [class*="text-[#14251d]"],
+[data-theme="pixelmart-marketing-dark"] [data-home-hero] a[href^="/explore?category="] [class*="text-[#66776d]"] {
+  color: #14251d;
+}
+
