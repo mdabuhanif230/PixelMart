@@ -191,3 +191,113 @@ function SellerApplicationForm() {
         </div>
       </div>
 
+      <button type="submit" disabled={busy} className="btn btn-volt btn-md w-full gap-2">
+        {busy ? <span className="loading loading-spinner loading-xs" /> : <Store size={16} />}
+        {busy ? "Submitting…" : "Submit application"}
+      </button>
+    </form>
+  );
+}
+
+function RoleGate() {
+  const { user } = useSession();
+  const role = user?.role ?? "buyer";
+
+  if (role === "seller") {
+    return (
+      <div className="container-x py-24">
+        <div className="card-flat mx-auto max-w-lg px-8 py-12 text-center">
+          <Store size={34} className="mx-auto text-volt" />
+          <h1 className="mt-4 font-display text-2xl font-bold text-ink">You&apos;re already a seller</h1>
+          <p className="mt-2 text-sm text-mute">Your store is live — manage products and earnings from the dashboard.</p>
+          <Link href={dashboardPath("seller")} className="btn btn-volt btn-md mt-6">
+            Open Seller Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (role === "admin") {
+    return (
+      <div className="container-x py-24">
+        <div className="card-flat mx-auto max-w-lg px-8 py-12 text-center">
+          <ShieldCheck size={34} className="mx-auto text-volt" />
+          <h1 className="mt-4 font-display text-2xl font-bold text-ink">Admin accounts don&apos;t sell</h1>
+          <p className="mt-2 text-sm text-mute">Use the admin dashboard to moderate the marketplace instead.</p>
+          <Link href={dashboardPath("admin")} className="btn btn-volt btn-md mt-6">
+            Open Admin Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return <SellerFlow />;
+}
+
+function SellerFlow() {
+  return (
+      <div className="relative overflow-hidden">
+        <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden />
+        <div className="glow-iris pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full" aria-hidden />
+
+        <div className="container-x relative py-14 md:py-20">
+          <Reveal className="max-w-2xl">
+            <span className="eyebrow">Become a seller</span>
+            <h1 className="mt-4 font-display text-[clamp(2rem,4.5vw,3.2rem)] font-bold leading-[1.06] text-ink">
+              Your files deserve a <span className="text-grad">storefront</span>
+            </h1>
+            <p className="mt-4 text-[15.5px] leading-relaxed text-mute">
+              Apply once, get reviewed by our admin team, and start publishing products to thousands
+              of buyers — with analytics, moderation and payouts handled for you.
+            </p>
+          </Reveal>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_460px]">
+            <Reveal className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {perks.map((perk) => (
+                  <div key={perk.title} className="card-quiet p-5">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-volt/12 text-volt">
+                      {perk.icon}
+                    </span>
+                    <h3 className="mt-4 font-display text-[15px] font-semibold text-ink">{perk.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-mute">{perk.text}</p>
+                  </div>
+                ))}
+              </div>
+
+              <ol className="card-flat divide-y divide-line p-5 text-sm">
+                {[
+                  "Submit your store name and description",
+                  "Admin reviews your application (usually < 48h)",
+                  "Role changes to Seller automatically on approval",
+                  "Upload products — each listing is moderated before going live",
+                ].map((step, i) => (
+                  <li key={step} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-iris/18 font-display text-xs font-bold text-iris">
+                      {i + 1}
+                    </span>
+                    <span className="text-mute">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <SellerApplicationForm />
+            </Reveal>
+          </div>
+        </div>
+      </div>
+  );
+}
+
+export default function BecomeSellerPage() {
+  return (
+    <RequireAuth>
+      <RoleGate />
+    </RequireAuth>
+  );
+}
