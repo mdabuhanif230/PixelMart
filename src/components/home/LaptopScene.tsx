@@ -113,3 +113,70 @@ export function LaptopScene() {
           <path d="M230 78 L288 74 L244 219 L202 222 Z" fill="#ffffff" fillOpacity="0.035" />
           <circle cx="283" cy="78" r="2.2" fill="#6c8078" />
 
+          {/* green shopping-bag P logo */}
+          <g transform="translate(266 110)">
+            <path d="M11 9V6a8 8 0 0 1 16 0v3" fill="none" stroke="#0abf4d" strokeWidth="4" strokeLinecap="round" />
+            <rect x="2" y="8" width="34" height="34" rx="9" fill="#08b54a" />
+            <path d="M12 34V16h9.4c4.4 0 7.1 2.4 7.1 6.2 0 3.8-2.7 6.2-7.1 6.2h-4V34H12Zm4.8-9.4h3.6c1.8 0 2.8-.8 2.8-2.2s-1-2.2-2.8-2.2h-3.6v4.4Z" fill="#ffffff" />
+          </g>
+
+          <text x="283" y="169" textAnchor="middle" fill="#ffffff" fontFamily="var(--font-space-grotesk), sans-serif" fontSize="26" fontWeight="700" letterSpacing="-0.03em">
+            PixelMart
+          </text>
+          <text x="283" y="185" textAnchor="middle" fill="#b4cdc1" fontFamily="var(--font-inter), sans-serif" fontSize="10" fontWeight="500" letterSpacing="0.02em">
+            Digital Marketplace
+          </text>
+          <rect x="240" y="195" width="86" height="21" rx="10.5" fill="#0abf4d" />
+          <text x="283" y="209" textAnchor="middle" fill="#ffffff" fontFamily="var(--font-inter), sans-serif" fontSize="10" fontWeight="700">
+            Explore Now →
+          </text>
+        </g>
+
+        {/* keyboard deck */}
+        <g>
+          <path d="M160 243 L404 225 L466 259 Q469 263 464 266 L92 274 Q84 273 88 267 Z" fill="url(#metal)" stroke="#2b3532" strokeWidth="1.5" />
+          {/* keyboard well */}
+          <path d="M150 243 L396 226 L432 250 L119 262 Z" fill="#1c2422" />
+          {/* key rows */}
+          <g stroke="#424e4a" strokeWidth="1.4" strokeLinecap="round">
+            <path d="M158 246 L390 230" />
+            <path d="M150 250 L398 235" />
+            <path d="M141 254 L408 240" />
+            <path d="M132 258 L419 245" />
+          </g>
+          <g stroke="#2b3532" strokeWidth="1.2">
+            <path d="M185 244 L175 261 M215 242 L205 259 M245 240 L235 257 M275 238 L265 256 M305 236 L296 254 M335 234 L327 252 M365 232 L358 250" />
+          </g>
+          {/* trackpad */}
+          <path d="M236 262 L319 258 L330 265 L228 268 Z" fill="#5a6762" fillOpacity="0.75" />
+          {/* front lip + right ports */}
+          <path d="M88 267 L464 266 L461 272 L91 274 Z" fill="#2b3532" />
+          <rect x="424" y="242" width="10" height="3" rx="1.5" fill="#0c1211" transform="rotate(8 424 242)" />
+          <rect x="438" y="248" width="8" height="3" rx="1.5" fill="#0c1211" transform="rotate(8 438 248)" />
+        </g>
+
+        {/* potted plant */}
+        <g transform="translate(-42 0)">
+          <ellipse cx="444" cy="277" rx="34" ry="7" fill="#1b5a30" fillOpacity="0.14" />
+          {/* leaves */}
+          <path d="M444 238 C416 220 404 184 420 156 C440 172 448 210 444 238Z" fill="url(#leaf1)" />
+          <path d="M444 238 C472 218 486 184 470 154 C450 172 440 210 444 238Z" fill="url(#leaf2)" />
+          <path d="M444 238 C422 210 418 170 434 140 C450 162 452 206 444 238Z" fill="#3cc456" />
+          <path d="M444 238 C466 210 474 172 456 142 C440 164 438 206 444 238Z" fill="#2ca546" />
+          <path d="M444 238 C414 228 398 204 402 182 C424 190 440 214 444 238Z" fill="#2fae48" />
+          <path d="M444 238 C474 228 490 204 486 182 C464 190 448 214 444 238Z" fill="#24913d" />
+          <g stroke="#167132" strokeWidth="1.4" strokeLinecap="round" fill="none" opacity="0.65">
+            <path d="M444 236 C436 208 430 182 432 156" />
+            <path d="M444 236 C452 208 458 182 456 156" />
+            <path d="M443 236 C424 220 412 204 406 188" />
+            <path d="M445 236 C464 220 476 204 482 188" />
+          </g>
+          {/* pot */}
+          <path d="M418 235 H470 L464 274 Q463 279 457 279 H431 Q425 279 424 274 Z" fill="url(#pot)" stroke="#e2e0cf" strokeWidth="1" />
+          <rect x="414" y="230" width="60" height="9" rx="4.5" fill="#fffef9" stroke="#e6e4d5" strokeWidth="1" />
+          <path d="M429 245 V270" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" fillOpacity="0.6" />
+        </g>
+      </motion.svg>
+    </div>
+  );
+}
