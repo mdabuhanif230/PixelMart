@@ -203,3 +203,115 @@ function ExploreView() {
                 </div>
               </fieldset>
 
+              {/* file type */}
+              <fieldset>
+                <legend className="label-dark mb-2">File type</legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {FILE_TYPES.map((type) => (
+                    <button
+                      key={type}
+                      onClick={() => update({ fileType: query.fileType === type ? undefined : type })}
+                      className={cn(
+                        "btn btn-xs rounded-lg px-2 text-[11px] font-semibold",
+                        query.fileType === type ? "btn-volt" : "btn-outline-dark"
+                      )}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <button onClick={reset} className="btn btn-outline-dark btn-sm w-full gap-1.5">
+                <RotateCcw size={13} /> Clear all filters
+              </button>
+            </div>
+          </details>
+        </aside>
+
+        {/* results */}
+        <div>
+          {/* sort bar */}
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <p className="text-xs uppercase tracking-[0.14em] text-faint">
+              {isLoading ? "Loading…" : `${products.length} shown`}
+            </p>
+            <label className="flex items-center gap-2 text-sm text-mute">
+              Sort by
+              <select
+                value={query.sort}
+                onChange={(e) => update({ sort: e.target.value })}
+                className="input-dark h-9 px-3 text-sm"
+                aria-label="Sort products"
+              >
+                {SORTS.filter((s, i, arr) => arr.findIndex((x) => x.label === s.label) === i).map((sort) => (
+                  <option key={sort.label} value={sort.value}>
+                    {sort.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {isLoading ? (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="card-flat overflow-hidden">
+                  <div className="skeleton aspect-[4/3] w-full rounded-none" />
+                  <div className="space-y-3 p-4">
+                    <div className="skeleton h-3 w-20" />
+                    <div className="skeleton h-4 w-full" />
+                    <div className="skeleton h-4 w-2/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : isError ? (
+            <EmptyState
+              title="Something went wrong"
+              description={(error as Error)?.message ?? "The catalogue could not be loaded. Please retry."}
+            />
+          ) : products.length === 0 ? (
+            <EmptyState
+              icon={<SearchX size={22} />}
+              title="No products match those filters"
+              description="Try removing a filter, widening the price range or searching with different keywords."
+              action={{ href: "/explore", label: "Reset search" }}
+            />
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {products.map((product, i) => (
+                <Reveal key={product._id} delay={Math.min(i * 0.04, 0.2)}>
+                  <ProductCard product={product} className="h-full" />
+                </Reveal>
+              ))}
+            </div>
+          )}
+
+          {pagination && (
+            <Pagination page={pagination.page} totalPages={pagination.totalPages} basePath="/explore" query={query} />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="container-x py-20">
+          <div className="skeleton h-10 w-64" />
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="skeleton aspect-[4/3] rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <ExploreView />
+    </Suspense>
+  );
+}
