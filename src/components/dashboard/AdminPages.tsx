@@ -529,3 +529,295 @@ export function AdminProducts() {
         </div>
       )}
 
+      {data?.pagination && products.length > 0 && (
+        <div className="mt-5">
+          <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/admin/products" query={{ q, status }} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/* =============================== orders =============================== */
+
+export function AdminOrders() {
+  const [page, setPage] = usePageParam();
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("all");
+  const { data, isLoading } = useAdminOrders({ page, q: q || undefined, status });
+
+  const orders = data?.orders ?? [];
+
+  return (
+    <>
+      <DashboardHeading
+        eyebrow="Orders"
+        title="Order search & audit"
+        description="Search by order number, buyer email or name — filters run server-side."
+        action={
+          <Link href="/dashboard/admin/payments" className="btn btn-outline-dark btn-sm gap-1.5">
+            <CreditCard size={14} /> Payment log
+          </Link>
+        }
+      />
+
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="relative">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+          <input
+            value={q}
+            onChange={(e) => { setQ(e.target.value); setPage(1); }}
+            placeholder="Order # or buyer email…"
+            aria-label="Search orders"
+            className="input-dark h-9 w-full pl-9 pr-3.5 text-sm sm:w-72"
+          />
+        </div>
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="input-dark h-9 px-3 text-sm" aria-label="Filter orders">
+          {["all", "paid", "pending", "failed", "cancelled"].map((s) => <option key={s} value={s}>{s === "all" ? "All statuses" : s}</option>)}
+        </select>
+        <span className="ml-auto text-xs text-faint">{data?.pagination.total ?? 0} orders</span>
+      </div>
+
+      <Panel title="Orders" subtitle="Full lifecycle: pending → paid / failed / cancelled">
+        {isLoading ? (
+          <Spinner label="Loading orders" />
+        ) : orders.length === 0 ? (
+          <EmptyState icon={<ShoppingBag size={22} />} title="No orders match" description="Adjust the search or status filter." />
+        ) : (
+          <TableWrap>
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider text-faint">
+                <th className="pb-3">Order #</th>
+                <th className="pb-3">Buyer</th>
+                <th className="pb-3">Items</th>
+                <th className="pb-3">Total</th>
+                <th className="pb-3">Status</th>
+                <th className="pb-3">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((order) => {
+                const buyer = typeof order.buyer === "object" ? order.buyer : null;
+                return (
+                  <tr key={order._id} className="border-t border-line">
+                    <td className="py-3 font-mono text-xs text-mute">{order.orderNumber}</td>
+                    <td className="py-3">
+                      <p className="text-sm text-ink">{buyer?.name ?? "—"}</p>
+                      <p className="text-[11px] text-faint">{buyer?.email ?? ""}</p>
+                    </td>
+                    <td className="py-3 text-sm text-mute">{order.items.length}</td>
+                    <td className="py-3 text-sm font-semibold text-ink">{formatMoney(order.total)}</td>
+                    <td className="py-3"><StatusPill status={order.status} /></td>
+                    <td className="py-3 text-xs text-faint">{formatDate(order.createdAt)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </TableWrap>
+        )}
+
+        {data?.pagination && orders.length > 0 && (
+          <div className="mt-4">
+            <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/admin/orders" query={{ q, status }} />
+          </div>
+        )}
+      </Panel>
+    </>
+  );
+}
+
+/* ============================== payments ============================== */
+
+export function AdminPayments() {
+  const [page, setPage] = usePageParam();
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("all");
+  const { data, isLoading } = useAdminPayments({ page, q: q || undefined, status });
+
+  const payments = data?.payments ?? [];
+
+  return (
+    <>
+      <DashboardHeading
+        eyebrow="Payments"
+        title="Gateway audit log"
+        description="Every transaction with card details, amount and validation state."
+      />
+
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="relative">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+          <input
+            value={q}
+            onChange={(e) => { setQ(e.target.value); setPage(1); }}
+            placeholder="Transaction or order id…"
+            aria-label="Search payments"
+            className="input-dark h-9 w-full pl-9 pr-3.5 text-sm sm:w-72"
+          />
+        </div>
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="input-dark h-9 px-3 text-sm" aria-label="Filter payments">
+          {["all", "paid", "unpaid", "failed", "refunded"].map((s) => <option key={s} value={s}>{s === "all" ? "All statuses" : s}</option>)}
+        </select>
+        <span className="ml-auto text-xs text-faint">{data?.pagination.total ?? 0} records</span>
+      </div>
+
+      <Panel title="Transactions" subtitle="Source of truth for payment support queries">
+        {isLoading ? (
+          <Spinner label="Loading payments" />
+        ) : payments.length === 0 ? (
+          <EmptyState icon={<CreditCard size={22} />} title="No transactions match" description="Adjust the filters above." />
+        ) : (
+          <TableWrap>
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider text-faint">
+                <th className="pb-3">Order</th>
+                <th className="pb-3">Transaction</th>
+                <th className="pb-3">Buyer</th>
+                <th className="pb-3">Amount</th>
+                <th className="pb-3">Card</th>
+                <th className="pb-3">Status</th>
+                <th className="pb-3">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {payments.map((payment) => {
+                const buyer = typeof payment.buyer === "object" ? payment.buyer : null;
+                return (
+                  <tr key={payment._id} className="border-t border-line">
+                    <td className="py-3 font-mono text-xs text-mute">{payment.orderNumber}</td>
+                    <td className="max-w-[190px] truncate py-3 font-mono text-[11px] text-faint">{payment.transactionId}</td>
+                    <td className="py-3">
+                      <p className="text-sm text-ink">{buyer?.name ?? "—"}</p>
+                      <p className="text-[11px] text-faint">{buyer?.email ?? ""}</p>
+                    </td>
+                    <td className="py-3 text-sm font-semibold text-ink">{formatMoney(payment.amount)}</td>
+                    <td className="py-3 text-xs text-mute">{payment.cardBrand ? `${payment.cardBrand} ···· ${payment.last4}` : "—"}</td>
+                    <td className="py-3"><StatusPill status={payment.status} /></td>
+                    <td className="py-3 text-xs text-faint">{formatDate(payment.createdAt)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </TableWrap>
+        )}
+
+        {data?.pagination && payments.length > 0 && (
+          <div className="mt-4">
+            <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/admin/payments" query={{ q, status }} />
+          </div>
+        )}
+      </Panel>
+    </>
+  );
+}
+
+/* =============================== reviews ============================== */
+
+export function AdminReviews() {
+  const [page, setPage] = usePageParam();
+  const [q, setQ] = useState("");
+  const [rating, setRating] = useState("");
+  const { data, isLoading, refetch } = useAdminReviews({ page, q: q || undefined, rating: rating || undefined });
+  const [busyId, setBusyId] = useState("");
+
+  const remove = async (id: string, name: string) => {
+    const result = await toast.prompt("Moderation reason", `Why remove ${name}'s review?`, "Remove");
+    if (result === null) return;
+    const reason = String(result).trim();
+    if (reason.length < 5) return toast.warning("Too short", "Provide at least 5 characters.");
+
+    setBusyId(id);
+    try {
+      const res = await api.delete<{ message: string }>(`/reviews/admin/${id}`, { body: { reason } });
+      toast.success("Review removed", res.message);
+      await refetch();
+    } catch (err) {
+      toast.error("Action failed", (err as Error).message);
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  const reviews = data?.reviews ?? [];
+
+  return (
+    <>
+      <DashboardHeading
+        eyebrow="Reviews"
+        title="Review moderation"
+        description="Remove abusive or fraudulent reviews — removal is soft, with a recorded reason."
+      />
+
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="relative">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+          <input
+            value={q}
+            onChange={(e) => { setQ(e.target.value); setPage(1); }}
+            placeholder="Search reviewer or product…"
+            aria-label="Search reviews"
+            className="input-dark h-9 w-full pl-9 pr-3.5 text-sm sm:w-64"
+          />
+        </div>
+        <div className="flex gap-1.5">
+          {["", "5", "4", "3", "2", "1"].map((r) => (
+            <button
+              key={r || "all"}
+              onClick={() => { setRating(r); setPage(1); }}
+              className={cn("btn btn-xs rounded-lg px-2.5 text-xs", rating === r ? "btn-volt" : "btn-outline-dark")}
+            >
+              {r ? `${r}★` : "all"}
+            </button>
+          ))}
+        </div>
+        <span className="ml-auto text-xs text-faint">{data?.pagination.total ?? 0} reviews</span>
+      </div>
+
+      {isLoading ? (
+        <Spinner label="Loading reviews" />
+      ) : reviews.length === 0 ? (
+        <EmptyState title="No reviews match" description="Adjust the search or rating filter." />
+      ) : (
+        <div className="space-y-3">
+          {reviews.map((review) => (
+            <div key={review._id} className={cn("card-flat p-4", review.isRemoved && "opacity-60")}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-sm font-semibold text-ink">{review.reviewerName}</span>
+                    <Rating value={review.rating} size={13} />
+                    <span className="text-[11px] text-faint">{formatDate(review.createdAt)}</span>
+                    {review.isRemoved && <StatusPill status="cancelled" />}
+                  </div>
+                  <p className="mt-1.5 text-[11.5px] text-faint">on {review.productName}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-mute">{review.comment}</p>
+                  {review.isRemoved && review.removalReason && (
+                    <p className="mt-2 rounded-lg bg-danger/10 px-3 py-2 text-[11.5px] text-danger">
+                      Removed: {review.removalReason}
+                    </p>
+                  )}
+                </div>
+                {!review.isRemoved && (
+                  <button
+                    onClick={() => remove(review._id, review.reviewerName)}
+                    disabled={busyId === review._id}
+                    className="btn btn-outline-dark btn-xs gap-1 text-danger"
+                  >
+                    {busyId === review._id ? <span className="loading loading-spinner loading-xs" /> : <Trash2 size={12} />}
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {data?.pagination && reviews.length > 0 && (
+        <div className="mt-5">
+          <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} basePath="/dashboard/admin/reviews" query={{ q, rating }} />
+        </div>
+      )}
+    </>
+  );
+}
