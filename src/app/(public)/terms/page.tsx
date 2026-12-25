@@ -76,3 +76,51 @@ const sections = [
   },
 ];
 
+export default function TermsPage() {
+  return (
+    <div className="container-x max-w-4xl py-14 md:py-20">
+      <Reveal>
+        <span className="eyebrow">Legal</span>
+        <h1 className="mt-4 font-display text-[clamp(2rem,4.5vw,3rem)] font-bold text-ink">
+          Terms &amp; Conditions
+        </h1>
+        <p className="mt-3 text-sm text-faint">Last updated: January 2026</p>
+        <p className="mt-6 text-[15.5px] leading-relaxed text-mute">
+          These terms govern your use of PixelMart — as a buyer, as a seller, and as a visitor.
+          They are written to be readable: if a rule matters, it appears here in plain language.
+        </p>
+      </Reveal>
+
+      <div className="mt-10 space-y-8">
+        {sections.map((section, i) => (
+          <Reveal key={section.heading} delay={i * 0.03}>
+            <section
+              id={section.heading === "Buying digital products" ? "refund-policy" : undefined}
+              className="card-flat scroll-mt-24 p-6 md:p-7"
+            >
+              <h2 className="font-display text-lg font-bold text-ink">
+                <span className="mr-2 text-volt">{String(i + 1).padStart(2, "0")}</span>
+                {section.heading}
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {section.body.map((line) => (
+                  <li key={line} className="flex gap-3 text-sm leading-relaxed text-mute">
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-volt" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </Reveal>
+        ))}
+      </div>
+
+      <Reveal className="mt-10">
+        <div className="card-flat flex flex-wrap items-center justify-between gap-4 p-6">
+          <p className="text-sm text-mute">Need clarification on a clause? Ask us directly.</p>
+          <Link href="/contact" className="btn btn-volt btn-sm">Contact us</Link>
+        </div>
+      </Reveal>
+    </div>
+  );
+}
