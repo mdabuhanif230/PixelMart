@@ -217,3 +217,159 @@ function CheckoutView() {
         )}
       </div>
 
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
+        {/* items / payment */}
+        <div className="space-y-4">
+          {step === "review" ? (
+            lines.map((line) => (
+              <div key={line.productId} className="card-flat flex items-center gap-4 p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={mediaUrlSafe(line.thumbnail)}
+                  alt={line.title}
+                  className="h-16 w-20 shrink-0 rounded-lg border border-line object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/products/${line.productId}`}
+                    className="line-clamp-1 font-display text-sm font-semibold text-ink transition-colors hover:text-volt"
+                  >
+                    {line.title}
+                  </Link>
+                  <p className="mt-0.5 truncate text-xs text-mute">
+                    {line.sellerName ? `by ${line.sellerName}` : "PixelMart creator"} · qty {line.quantity}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-display text-sm font-bold text-ink">
+                    {formatMoney(
+                      (line.discountPrice && line.discountPrice > 0 ? line.discountPrice : line.price) *
+                        line.quantity
+                    )}
+                  </p>
+                  {line.discountPrice && line.discountPrice > 0 && line.discountPrice < line.price && (
+                    <p className="text-[11px] text-faint line-through">{formatMoney(line.price * line.quantity)}</p>
+                  )}
+                </div>
+                <button
+                  onClick={() => remove(line.productId)}
+                  aria-label={`Remove ${line.title}`}
+                  className="btn btn-circle btn-ghost btn-xs text-faint hover:text-danger"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            ))
+          ) : stripeError ? (
+            <div className="card-flat border-warning/40 p-6">
+              <p className="text-sm leading-relaxed text-warning">{stripeError}</p>
+              <div className="mt-4 flex gap-2">
+                <Link href="/dashboard/buyer/purchases" className="btn btn-outline-dark btn-sm">
+                  View my orders
+                </Link>
+                <Link href="/explore" className="btn btn-volt btn-sm">
+                  Keep shopping
+                </Link>
+              </div>
+            </div>
+          ) : clientSecret && stripePromise ? (
+            <div className="card-flat p-6">
+              <Elements
+                stripe={stripePromise}
+                options={{
+                  clientSecret,
+                  appearance: {
+                    theme: "night",
+                    variables: {
+                      colorPrimary: "#cbff3d",
+                      colorBackground: "#1a1a22",
+                      colorText: "#f4f4f6",
+                      colorDanger: "#ff5c7a",
+                      borderRadius: "10px",
+                      fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+                      fontSizeBase: "14px",
+                    },
+                  },
+                }}
+              >
+                <PaymentForm orderId={orderId} onFail={fail} />
+              </Elements>
+            </div>
+          ) : (
+            <div className="card-flat flex flex-col items-center gap-3 p-10 text-center">
+              <span className="loading loading-spinner loading-md text-volt" />
+              <p className="text-sm text-mute">Preparing secure payment…</p>
+            </div>
+          )}
+        </div>
+
+        {/* summary */}
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="card-flat p-5">
+            <h2 className="font-display text-base font-semibold text-ink">Order summary</h2>
+
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between text-mute">
+                <dt>Items ({lines.reduce((n, l) => n + l.quantity, 0)})</dt>
+                <dd>{formatMoney(estimatedTotal)}</dd>
+              </div>
+              <div className="flex justify-between text-mute">
+                <dt>Discount</dt>
+                <dd className="text-success">applied at order creation</dd>
+              </div>
+              <div className="flex justify-between border-t border-line pt-3 font-semibold text-ink">
+                <dt>Final amount</dt>
+                <dd className="font-display text-lg">{formatMoney(estimatedTotal)}</dd>
+              </div>
+            </dl>
+
+            {step === "review" ? (
+              <button onClick={startPayment} disabled={creating} className="btn btn-volt btn-md mt-5 w-full gap-2">
+                {creating ? <span className="loading loading-spinner loading-xs" /> : <CreditCard size={16} />}
+                {creating ? "Creating order…" : "Continue to payment"}
+              </button>
+            ) : (
+              <p className="mt-5 flex items-start gap-2 rounded-lg border border-line bg-surface-2/60 p-3 text-[11.5px] leading-relaxed text-mute">
+                <Lock size={13} className="mt-0.5 shrink-0 text-volt" />
+                Order is locked at the server-side total. A card like 4242 4242 4242 4242 works in
+                Stripe test mode.
+              </p>
+            )}
+
+            <ul className="mt-4 space-y-2 border-t border-line pt-4 text-[11.5px] text-faint">
+              {[
+                "Instant download after payment",
+                "Paid orders unlock permanent access",
+                "10% platform fee, 90% to the creator",
+              ].map((line) => (
+                <li key={line} className="flex items-start gap-2">
+                  <ShieldCheck size={12} className="mt-0.5 shrink-0 text-volt" /> {line}
+                </li>
+              ))}
+            </ul>
+
+            {step === "review" && lines.length > 0 && (
+              <button
+                onClick={() => {
+                  clear();
+                  toast.info("Cart cleared");
+                }}
+                className="mt-4 w-full text-center text-xs text-faint underline-offset-2 transition-colors hover:text-danger hover:underline"
+              >
+                Clear cart
+              </button>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <RequireAuth role="buyer">
+      <CheckoutView />
+    </RequireAuth>
+  );
+}
