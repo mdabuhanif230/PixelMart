@@ -140,3 +140,90 @@ export interface AdminUser {
   phone?: string;
 }
 
+export interface PaymentRow {
+  _id: string;
+  transactionId: string;
+  orderNumber: string;
+  buyer: { _id: string; name: string; email: string } | string;
+  gateway: string;
+  amount: number;
+  currency: string;
+  status: string;
+  orderStatus: string;
+  cardBrand?: string;
+  last4?: string;
+  validatedAt?: string | null;
+  createdAt: string;
+  itemCount: number;
+}
+
+export interface Creator {
+  _id: string;
+  productCount: number;
+  totalSales: number;
+  avgRating: number;
+  user: { name: string; image?: string; bio?: string; createdAt?: string };
+}
+
+export interface MonthPoint {
+  month: string;
+  [key: string]: string | number;
+}
+
+export interface BuyerStats {
+  stats: {
+    totalPurchases: number;
+    totalSpent: number;
+    totalItems: number;
+    downloadableProducts: number;
+    totalReviews: number;
+  };
+  recentPurchases: Order[];
+}
+
+export interface SellerStats {
+  stats: {
+    totalProducts: number;
+    approvedProducts: number;
+    pendingProducts: number;
+    rejectedProducts: number;
+    totalSales: number;
+    grossSales: number;
+    estimatedEarnings: number;
+    commission: number;
+    averageRating: number;
+    ratedProducts: number;
+  };
+  monthly: MonthPoint[];
+  bestSellers: Product[];
+}
+
+export interface AdminStats {
+  stats: {
+    totalUsers: number;
+    totalSellers: number;
+    totalBuyers: number;
+    totalAdmins: number;
+    totalProducts: number;
+    pendingApprovals: number;
+    totalOrders: number;
+    grossRevenue: number;
+    platformCommission: number;
+    pendingSellerApplications: number;
+  };
+  monthly: MonthPoint[];
+  registrations: MonthPoint[];
+  categoryDistribution: Array<{ _id: string; value: number }>;
+  roleCounts: Array<{ role: UserRole; count: number }>;
+}
+
+export interface NotificationItem {
+  _id: string;
+  recipient: string;
+  title: string;
+  message: string;
+  type: "info" | "success" | "warning" | "order" | "application" | "product";
+  href?: string;
+  read: boolean;
+  createdAt: string;
+}
