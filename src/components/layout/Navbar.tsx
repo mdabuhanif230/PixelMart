@@ -215,3 +215,167 @@ export function Navbar() {
             )}
           </Link>
 
+          {accountLoading ? (
+            <span className="skeleton hidden h-9 w-36 rounded-full site:block" />
+          ) : isAuthenticated && user ? (
+            <div className="hidden items-center gap-2 site:flex">
+              <Link
+                href={dashboardPath(user.role)}
+                className="inline-flex h-9 items-center rounded-full bg-[#077a3e] px-4 text-[12.5px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(7,122,62,0.7)] transition-colors hover:bg-[#064e32]"
+              >
+                Dashboard
+              </Link>
+              <div className="dropdown dropdown-end">
+                <button
+                  tabIndex={0}
+                  className="flex items-center gap-1 rounded-full p-0.5 transition-colors hover:bg-emerald-50"
+                  aria-label="Account menu"
+                >
+                  <Avatar
+                    name={user.name}
+                    src={user.image}
+                    size={32}
+                    className="ring-2 ring-emerald-100"
+                  />
+                  <ChevronDown size={13} className="text-[#5d7267]" />
+                </button>
+                <ul
+                  tabIndex={0}
+                  className="menu dropdown-content z-50 mt-2 w-52 rounded-xl border border-emerald-100 bg-white p-2 text-[#18342c] shadow-xl"
+                >
+                  <li className="menu-title px-3 py-1 text-[11px] text-[#64746b]">{user.email}</li>
+                  <li>
+                    <Link href={dashboardPath(user.role)} className="gap-2 text-sm">
+                      <LayoutDashboard size={15} /> Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`${dashboardPath(user.role)}/profile`} className="gap-2 text-sm">
+                      <UserRound size={15} /> Profile
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/checkout" className="gap-2 text-sm">
+                      <ShoppingCart size={15} /> Cart {cartCount > 0 ? `(${cartCount})` : ""}
+                    </Link>
+                  </li>
+                  <li>
+                    <button onClick={handleLogout} className="gap-2 text-sm text-rose-600">
+                      <LogOut size={15} /> Logout
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <div className="hidden items-center gap-2.5 site:flex">
+              <Link href="/login" className="text-[12.5px] font-medium text-[#18342c] hover:text-[#077a3e]">
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex h-9 items-center rounded-full bg-[#077a3e] px-4 text-[12.5px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(7,122,62,0.7)] transition-colors hover:bg-[#064e32]"
+              >
+                Register
+              </Link>
+            </div>
+          )}
+
+          <button
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-100 text-[#18342c] site:hidden"
+            onClick={() => setOpen((value) => !value)}
+            aria-label="Toggle menu"
+            aria-expanded={open}
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+      </div>
+
+      {/* mobile / tablet menu */}
+      {open && (
+        <div data-mobile-nav-shell className="border-t border-emerald-100 bg-white site:hidden">
+          <nav className="container-x flex flex-col gap-1 py-4" aria-label="Mobile">
+            <Fragment>
+              {[
+                { href: "/", label: "Home" },
+                { href: "/explore", label: "Explore Products" },
+                { href: "/about", label: "About" },
+                { href: "/contact", label: "Contact" },
+                { href: "/become-seller", label: "Become a Seller" },
+              ].map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "rounded-lg px-3 py-2.5 text-sm font-medium",
+                    pathname === link.href ? "bg-emerald-50 text-[#077a3e]" : "text-[#18342c] hover:bg-emerald-50"
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </Fragment>
+            <details className="rounded-lg px-3 py-2.5">
+              <summary className="cursor-pointer text-sm font-medium text-[#18342c]">Categories</summary>
+              <ul className="mt-2 space-y-1 border-l border-emerald-100 pl-3">
+                {categoryLinks.map((category) => (
+                  <li key={category._id}>
+                    <Link
+                      href={`/explore?category=${encodeURIComponent(category.slug)}`}
+                      className="block rounded-md px-2 py-2 text-sm text-[#5d7267] hover:bg-emerald-50"
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+                {categoryLinks.length === 0 && (
+                  <li><Link href="/explore" className="block px-2 py-2 text-sm text-[#5d7267]">Browse all products</Link></li>
+                )}
+              </ul>
+            </details>
+            <form onSubmit={submitSearch} role="search" className="relative mt-2">
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7a8c82]" />
+              <input
+                value={term}
+                onChange={(event) => setTerm(event.target.value)}
+                aria-label="Search products"
+                placeholder="Search products..."
+                className="h-11 w-full rounded-full border border-emerald-100 bg-[#f6faf5] pl-9 pr-3 text-sm text-[#18342c] outline-none focus:border-emerald-400"
+              />
+            </form>
+            <div className="mt-3 flex flex-col gap-2 border-t border-emerald-100 pt-4">
+              <Link href="/checkout" className="inline-flex h-9 items-center justify-center gap-2 rounded-full border border-emerald-200 text-sm font-medium text-[#18342c]">
+                <ShoppingCart size={15} /> Cart {cartCount > 0 ? `(${cartCount})` : ""}
+              </Link>
+              {accountLoading ? (
+                <span className="skeleton h-9 w-full rounded-lg" aria-label="Loading account" />
+              ) : isAuthenticated && user ? (
+                <>
+                  <Link href={dashboardPath(user.role)} className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#077a3e] text-sm font-semibold text-white">
+                    <LayoutDashboard size={15} /> Dashboard
+                  </Link>
+                  <Link href={`${dashboardPath(user.role)}/profile`} className="inline-flex h-9 items-center justify-center gap-2 rounded-full border border-emerald-200 text-sm font-medium text-[#18342c]">
+                    <UserRound size={15} /> Profile
+                  </Link>
+                  <button onClick={handleLogout} className="inline-flex h-9 items-center justify-center gap-2 text-sm font-medium text-rose-600">
+                    <LogOut size={15} /> Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className="inline-flex h-9 items-center justify-center rounded-full border border-emerald-200 text-sm font-medium text-[#18342c]">
+                    Login
+                  </Link>
+                  <Link href="/register" className="inline-flex h-9 items-center justify-center rounded-full bg-[#077a3e] text-sm font-semibold text-white">
+                    Register
+                  </Link>
+                </>
+              )}
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
