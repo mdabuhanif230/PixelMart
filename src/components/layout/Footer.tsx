@@ -148,3 +148,113 @@ export function Footer() {
           </ul>
         </nav>
 
+        {/* resources */}
+        <nav className="site:col-span-2" aria-label="Resources">
+          <h3 className="font-display text-[13px] font-bold text-white">Resources</h3>
+          <ul className="mt-3.5 space-y-2">
+            {resources.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="text-[12px] transition-colors hover:text-lime-200">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            {categories[0] && (
+              <li>
+                <Link href={`/explore?category=${encodeURIComponent(categories[0].slug)}`} className="text-[12px] transition-colors hover:text-lime-200">
+                  Categories
+                </Link>
+              </li>
+            )}
+          </ul>
+        </nav>
+
+        {/* stay connected */}
+        <div className="site:col-span-3">
+          <h3 className="font-display text-[13px] font-bold text-white">Stay Connected</h3>
+          <p className="mt-3 text-[12px] text-white/65">Subscribe to our newsletter</p>
+          <form onSubmit={requestNewsletter} className="mt-3 flex items-center gap-2">
+            <label className="sr-only" htmlFor="newsletter-email">Email address</label>
+            <input
+              id="newsletter-email"
+              type="email"
+              required
+              value={newsletterEmail}
+              onChange={(event) => setNewsletterEmail(event.target.value)}
+              placeholder="Enter your email address"
+              className="h-9 min-w-0 flex-1 rounded-full border border-white/20 bg-white px-3.5 text-[11.5px] text-[#14251d] outline-none placeholder:text-[#8b9a90] focus:border-lime-300"
+            />
+            <button
+              type="submit"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0abf4d] text-white transition-colors hover:bg-[#08a543]"
+              aria-label="Subscribe to newsletter"
+            >
+              <ArrowRight size={15} />
+            </button>
+          </form>
+          <div className="mt-4 flex items-center gap-2">
+            {socials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={social.label}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#064e32] transition-transform hover:-translate-y-0.5 hover:bg-lime-200"
+              >
+                {social.icon}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* download app */}
+        <div className="site:col-span-2">
+          <h3 className="font-display text-[13px] font-bold text-white">Download Our App</h3>
+          <p className="mt-3 text-[11.5px] text-white/65">Get the PixelMart app for a better experience.</p>
+          <div className="mt-3 flex items-center gap-2.5">
+            <div className="flex flex-1 flex-col gap-1.5">
+              <a
+                href="https://play.google.com/store"
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="Get it on Google Play"
+                className="flex h-8 items-center gap-1.5 rounded-md border border-white/20 bg-black/85 px-2 text-white transition-colors hover:border-lime-300"
+              >
+                <span className="text-[11px] font-bold text-lime-300">▶</span>
+                <span className="leading-none">
+                  <span className="block text-[6px] uppercase tracking-wide text-white/70">GET IT ON</span>
+                  <span className="block text-[9px] font-semibold">Google Play</span>
+                </span>
+              </a>
+              <a
+                href="https://www.apple.com/app-store/"
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="Download on the App Store"
+                className="flex h-8 items-center gap-1.5 rounded-md border border-white/20 bg-black/85 px-2 text-white transition-colors hover:border-lime-300"
+              >
+                <span className="text-[12px] leading-none text-white">&#63743;</span>
+                <span className="leading-none">
+                  <span className="block text-[6px] uppercase tracking-wide text-white/70">Download on the</span>
+                  <span className="block text-[9px] font-semibold">App Store</span>
+                </span>
+              </a>
+            </div>
+            <QrMark />
+          </div>
+        </div>
+      </div>
+
+      {/* bottom bar */}
+      <div className="border-t border-white/15">
+        <div className="container-x flex flex-col items-center justify-between gap-2 py-4 text-[11px] text-white/55 md:flex-row">
+          <p>© {year} PixelMart. All rights reserved.</p>
+          <p className="flex items-center gap-1.5">
+            Made with <span className="text-rose-400">♥</span> for creators worldwide.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
