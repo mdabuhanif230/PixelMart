@@ -123,3 +123,77 @@ export default function ContactPage() {
               <p className="mt-1 text-xs text-faint">Order issues &amp; account help</p>
             </div>
 
+            <div className="card-quiet p-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-iris/18 text-iris">
+                <MessageSquare size={18} />
+              </span>
+              <h3 className="mt-4 font-display text-[15px] font-semibold text-ink">Seller desk</h3>
+              <a href="mailto:sellers@pixelmart.dev" className="mt-1 block text-sm text-mute transition-colors hover:text-volt">
+                sellers@pixelmart.dev
+              </a>
+              <p className="mt-1 text-xs text-faint">Applications &amp; payouts</p>
+            </div>
+
+            <div className="card-quiet p-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning/15 text-warning">
+                <Clock size={18} />
+              </span>
+              <h3 className="mt-4 font-display text-[15px] font-semibold text-ink">Support hours</h3>
+              <p className="mt-1 text-sm text-mute">Sun – Thu, 9:00 – 18:00 (GMT+6)</p>
+              <p className="mt-1 text-xs text-faint">Critical payment issues: 24/7</p>
+            </div>
+
+            <div className="card-quiet p-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/15 text-success">
+                <MapPin size={18} />
+              </span>
+              <h3 className="mt-4 font-display text-[15px] font-semibold text-ink">Office</h3>
+              <p className="mt-1 text-sm leading-relaxed text-mute">
+                Banani, Dhaka 1213
+                <br />
+                Bangladesh
+              </p>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal className="mt-14">
+          <div id="faq" className="scroll-mt-24">
+          <div className="max-w-3xl">
+            <span className="eyebrow">Help center</span>
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">Frequently asked questions</h2>
+          </div>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            <details className="card-flat group p-5">
+              <summary className="cursor-pointer font-display text-sm font-semibold text-ink">When can I download a purchase?</summary>
+              <p className="mt-3 text-sm leading-relaxed text-mute">
+                Downloads become available after payment is confirmed. Find them in your{" "}
+                <a href="/dashboard/buyer/purchases" className="font-semibold text-volt hover:underline">purchase history</a>.
+              </p>
+            </details>
+            <details className="card-flat group p-5">
+              <summary className="cursor-pointer font-display text-sm font-semibold text-ink">How do I sell on PixelMart?</summary>
+              <p className="mt-3 text-sm leading-relaxed text-mute">
+                Submit a seller application and wait for an administrator to review it. Once approved, you can publish products from your seller dashboard.
+              </p>
+            </details>
+            <details className="card-flat group p-5">
+              <summary className="cursor-pointer font-display text-sm font-semibold text-ink">Can I request a refund?</summary>
+              <p className="mt-3 text-sm leading-relaxed text-mute">
+                Digital purchases are final after the file is unlocked, except when a product is materially different from its description.{" "}
+                <a href="/terms#refund-policy" className="font-semibold text-volt hover:underline">Read the refund terms</a>.
+              </p>
+            </details>
+            <details className="card-flat group p-5">
+              <summary className="cursor-pointer font-display text-sm font-semibold text-ink">Who can leave a product review?</summary>
+              <p className="mt-3 text-sm leading-relaxed text-mute">
+                Only verified buyers who purchased the product can leave a review.
+              </p>
+            </details>
+          </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  );
+}
