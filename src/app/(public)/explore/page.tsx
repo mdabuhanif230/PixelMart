@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { SlidersHorizontal, RotateCcw, SearchX } from "lucide-react";
 import { SearchBar } from "@/components/shared/SearchBar";
@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const FILE_TYPES = ["ZIP", "PDF", "FIG", "PSD", "PNG", "SVG", "PPTX", "DOCX", "OTF", "TXT", "JSON", "JS"];
 const SORTS = [
   { value: "", label: "Recently Added" },
-  { value: "recent", label: "Recently Added" },
+  { value: "recent", label: "New Arrivals" },
   { value: "price_asc", label: "Price: Low to High" },
   { value: "price_desc", label: "Price: High to Low" },
   { value: "popular", label: "Best Selling" },
@@ -65,6 +65,52 @@ function ExploreView() {
   };
 
   const reset = () => router.replace(pathname, { scroll: false });
+
+  /* Price inputs: keep a local draft and commit to the URL after a short idle
+     period so each keystroke doesn't trigger a network request. */
+  const [minDraft, setMinDraft] = useState(query.minPrice);
+  const [maxDraft, setMaxDraft] = useState(query.maxPrice);
+  const [lastMinUrl, setLastMinUrl] = useState(query.minPrice);
+  const [lastMaxUrl, setLastMaxUrl] = useState(query.maxPrice);
+  const priceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftRef = useRef({ min: query.minPrice, max: query.maxPrice });
+
+  // Re-sync the drafts when the URL price changes underneath us (reset link,
+  // back button, deep link) — React's documented "adjust state during render"
+  // pattern. Our own debounce commits already match the draft, so they're
+  // left alone; only genuine external changes rewrite the input.
+  if (query.minPrice !== lastMinUrl) {
+    setLastMinUrl(query.minPrice);
+    if (query.minPrice !== minDraft) setMinDraft(query.minPrice);
+  }
+  if (query.maxPrice !== lastMaxUrl) {
+    setLastMaxUrl(query.maxPrice);
+    if (query.maxPrice !== maxDraft) setMaxDraft(query.maxPrice);
+  }
+
+  // Keep the ref mirror of the drafts fresh so the debounce callback can
+  // detect staleness when it fires (ref writes in effects are allowed).
+  useEffect(() => {
+    draftRef.current = { min: minDraft, max: maxDraft };
+  }, [minDraft, maxDraft]);
+
+  useEffect(() => () => {
+    if (priceTimer.current) clearTimeout(priceTimer.current);
+  }, []);
+
+  const onPriceChange = (key: "minPrice" | "maxPrice", value: string) => {
+    if (key === "minPrice") setMinDraft(value);
+    else setMaxDraft(value);
+    if (priceTimer.current) clearTimeout(priceTimer.current);
+    priceTimer.current = setTimeout(() => {
+      priceTimer.current = null;
+      // If the draft was rewritten while we waited (external navigation),
+      // bail instead of resurrecting a stale search term.
+      const current = key === "minPrice" ? draftRef.current.min : draftRef.current.max;
+      if (current !== value) return;
+      update({ [key]: value });
+    }, 450);
+  };
 
   const activeFilterCount = useMemo(
     () =>
@@ -166,8 +212,8 @@ function ExploreView() {
                     type="number"
                     min={0}
                     placeholder="Min"
-                    value={query.minPrice}
-                    onChange={(e) => update({ minPrice: e.target.value })}
+                    value={minDraft}
+                    onChange={(e) => onPriceChange("minPrice", e.target.value)}
                     className="input-dark h-9 w-full px-3 text-sm"
                     aria-label="Minimum price"
                   />
@@ -176,8 +222,8 @@ function ExploreView() {
                     type="number"
                     min={0}
                     placeholder="Max"
-                    value={query.maxPrice}
-                    onChange={(e) => update({ maxPrice: e.target.value })}
+                    value={maxDraft}
+                    onChange={(e) => onPriceChange("maxPrice", e.target.value)}
                     className="input-dark h-9 w-full px-3 text-sm"
                     aria-label="Maximum price"
                   />
@@ -244,8 +290,8 @@ function ExploreView() {
                 className="input-dark h-9 px-3 text-sm"
                 aria-label="Sort products"
               >
-                {SORTS.filter((s, i, arr) => arr.findIndex((x) => x.label === s.label) === i).map((sort) => (
-                  <option key={sort.label} value={sort.value}>
+                {SORTS.map((sort) => (
+                  <option key={sort.value || "default"} value={sort.value}>
                     {sort.label}
                   </option>
                 ))}

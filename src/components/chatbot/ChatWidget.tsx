@@ -92,7 +92,11 @@ export function ChatWidget() {
     setError(null);
     setLoading(true);
     try {
-      const res = await api.post<ChatResponse>("/chatbot/chat", { message: content, history }, { anonymous: true });
+      const res = await api.post<ChatResponse>(
+        "/chatbot/chat",
+        { message: content, history },
+        { anonymous: true, timeoutMs: 20_000 }
+      );
       if (res.source === "fallback") setLimited(true);
       setMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: "assistant", content: res.reply }]);
     } catch (err) {

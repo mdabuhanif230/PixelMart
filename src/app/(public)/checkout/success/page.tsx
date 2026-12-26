@@ -28,6 +28,7 @@ function SuccessView() {
 
   useEffect(() => {
     let alive = true;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     (async () => {
       if (!orderId) {
         setError("Missing order reference.");
@@ -40,7 +41,9 @@ function SuccessView() {
         setVerified(res.verified);
         if (res.verified) clearCart();
         if (!res.verified && attempt < 3) {
-          setTimeout(() => setAttempt((a) => a + 1), 2200);
+          retryTimer = setTimeout(() => {
+            if (alive) setAttempt((a) => a + 1);
+          }, 2200);
         }
       } catch (err) {
         if (alive) setError((err as Error).message);
@@ -48,6 +51,7 @@ function SuccessView() {
     })();
     return () => {
       alive = false;
+      if (retryTimer) clearTimeout(retryTimer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId, attempt]);

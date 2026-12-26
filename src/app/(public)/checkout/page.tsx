@@ -125,7 +125,9 @@ function CheckoutView() {
         { items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })) }
       );
       setOrderId(String(res.order._id));
-      setPublishableKey(res.publishableKey || process.env.NEXT_PUBLIC_STRIPE_PK || "");
+      setPublishableKey(
+        res.publishableKey || process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ""
+      );
 
       if (!res.clientSecret) {
         setStripeError(

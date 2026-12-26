@@ -10,7 +10,21 @@
 let cachedToken: string | null = null;
 let tokenPromise: Promise<string | null> | null = null;
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+/**
+ * In development this falls back to the local Express server.
+ * In production a missing NEXT_PUBLIC_API_URL would silently point every API
+ * call at the visitor's own machine — log loudly instead of failing silently.
+ */
+export const API_URL = (() => {
+  const configured = process.env.NEXT_PUBLIC_API_URL;
+  if (configured) return configured;
+  if (process.env.NODE_ENV === "production") {
+    console.error(
+      "[api] NEXT_PUBLIC_API_URL is not set — every API request will target localhost and fail in production."
+    );
+  }
+  return "http://localhost:5000/api";
+})();
 
 async function fetchToken(): Promise<string | null> {
   if (!tokenPromise) {
@@ -55,10 +69,12 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   /** skip Authorization header (public endpoints) */
   anonymous?: boolean;
   query?: Record<string, string | number | boolean | undefined | null>;
+  /** abort the request after this many ms (AI / chatbot calls) */
+  timeoutMs?: number;
 }
 
 export async function apiRequest<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, formData, anonymous, query, headers, ...rest } = options;
+  const { body, formData, anonymous, query, headers, timeoutMs, ...rest } = options;
 
   const url = new URL(API_URL + (path.startsWith("/") ? path : `/${path}`));
   if (query) {
@@ -70,6 +86,7 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
   const send = async (token: string | null): Promise<Response> =>
     fetch(url.toString(), {
       ...rest,
+      signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : rest.signal,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(formData || body instanceof FormData ? {} : { "Content-Type": "application/json" }),
@@ -78,14 +95,23 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
       body: formData ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
 
-  let token = anonymous ? null : await getToken();
-  let response = await send(token);
-
-  // expired/invalid token → refresh once from the Better Auth session and retry
-  if (response.status === 401 && !anonymous && !path.startsWith("/auth")) {
-    clearToken();
-    token = await fetchToken();
+  let response: Response;
+  try {
+    let token = anonymous ? null : await getToken();
     response = await send(token);
+
+    // expired/invalid token → refresh once from the Better Auth session and retry
+    if (response.status === 401 && !anonymous && !path.startsWith("/auth")) {
+      clearToken();
+      token = await fetchToken();
+      response = await send(token);
+    }
+  } catch (error) {
+    const name = (error as Error)?.name;
+    if (name === "TimeoutError" || name === "AbortError") {
+      throw new ApiError("The request timed out. Please try again.", 408);
+    }
+    throw error;
   }
 
   const text = await response.text();

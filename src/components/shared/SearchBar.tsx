@@ -24,6 +24,15 @@ export function SearchBar({
   const router = useRouter();
   const params = useSearchParams();
   const [value, setValue] = useState(initial);
+  const [lastInitial, setLastInitial] = useState(initial);
+
+  // Keep the input in sync when the URL term changes underneath us
+  // (reset links, back navigation, category chips) while we stay mounted.
+  // React's documented "adjust state during render" pattern — no effect needed.
+  if (initial !== lastInitial) {
+    setLastInitial(initial);
+    setValue(initial);
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

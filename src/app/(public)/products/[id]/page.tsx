@@ -81,8 +81,14 @@ export default function ProductDetailsPage() {
 
   const handleAddToCart = () => {
     if (!requireLogin("Adding to cart")) return;
-    addToCart(product, qty);
-    toast.success("Added to cart", product.name);
+    const result = addToCart(product, qty);
+    if (result === "max") {
+      toast.info("Cart limit reached", "The maximum quantity (5) of this product is already in your cart.");
+    } else if (result === "incremented") {
+      toast.success("Cart updated", product.name);
+    } else {
+      toast.success("Added to cart", product.name);
+    }
   };
 
   const handleBuyNow = () => {
@@ -413,7 +419,10 @@ function ReviewsBlock({ productId, sellerId }: { productId: string; sellerId: st
       </div>
 
       {/* form */}
-      {canReview && (
+      {/* Review form: visible to eligible buyers AND while editing an existing review
+          (previously gated on `canReview` alone, which is false once a review exists —
+          making the Edit button a dead end). */}
+      {(canReview || editing) && (
         <form ref={formRef} onSubmit={submit} className="card-flat mt-5 p-5">
           <p className="text-sm font-medium text-ink">
             {editing ? "Edit your review" : "You purchased this product — share your experience"}

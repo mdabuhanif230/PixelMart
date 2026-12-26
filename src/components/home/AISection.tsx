@@ -12,7 +12,7 @@ import { useForYou, useHomeList } from "@/lib/queries";
 import { useSession } from "@/lib/auth-client";
 import { useHydrated } from "@/lib/useHydrated";
 import type { Product } from "@/lib/types";
-import { formatMoney, mediaUrlSafe } from "@/lib/utils";
+import { effectivePrice, formatMoney, mediaUrlSafe } from "@/lib/utils";
 
 interface AiResponse {
   success: boolean;
@@ -53,7 +53,11 @@ export function AISection() {
     setError(null);
     setData(null);
     try {
-      const res = await api.post<AiResponse>("/ai/recommend", { query: q, limit: 6 }, { anonymous: true });
+      const res = await api.post<AiResponse>(
+        "/ai/recommend",
+        { query: q, limit: 6 },
+        { anonymous: true, timeoutMs: 20_000 }
+      );
       setData(res);
       if (!res.products.length) {
         setError(`No close matches for “${q}” — try a broader description.`);
@@ -182,7 +186,7 @@ export function AISection() {
                         </span>
                       </span>
                       <span className="shrink-0 text-xs font-bold text-ink">
-                        {formatMoney(product.discountPrice ?? product.price)}
+                        {formatMoney(effectivePrice(product))}
                       </span>
                     </Link>
                   </motion.div>

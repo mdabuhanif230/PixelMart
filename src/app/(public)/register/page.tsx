@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ImagePlus, UserPlus } from "lucide-react";
@@ -25,6 +25,15 @@ function RegisterView() {
   const [photoPreview, setPhotoPreview] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // release the profile-photo preview blob when replaced or on unmount
+  const photoPreviewUrlRef = useRef("");
+  useEffect(
+    () => () => {
+      if (photoPreviewUrlRef.current) URL.revokeObjectURL(photoPreviewUrlRef.current);
+    },
+    []
+  );
 
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -105,7 +114,10 @@ function RegisterView() {
       return;
     }
     setPhoto(file);
-    setPhotoPreview(URL.createObjectURL(file));
+    const next = URL.createObjectURL(file);
+    if (photoPreviewUrlRef.current) URL.revokeObjectURL(photoPreviewUrlRef.current);
+    photoPreviewUrlRef.current = next;
+    setPhotoPreview(next);
   };
 
   return (

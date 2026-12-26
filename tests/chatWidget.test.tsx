@@ -66,7 +66,7 @@ describe("ChatWidget", () => {
         message: "Hello bot",
         history: [],
       }),
-      { anonymous: true }
+      { anonymous: true, timeoutMs: 20_000 }
     );
   });
 

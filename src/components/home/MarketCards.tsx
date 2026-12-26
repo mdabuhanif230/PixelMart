@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Heart, Star } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { discountPercent, formatMoney, mediaUrlSafe } from "@/lib/utils";
+import { discountPercent, effectivePrice, formatMoney, mediaUrlSafe } from "@/lib/utils";
 import { Avatar } from "@/components/shared/Avatar";
 import { useSession } from "@/lib/auth-client";
 import { useToggleWishlist } from "@/lib/queries";
@@ -111,7 +111,7 @@ export function MarketProductCard({ product, badge }: { product: Product; badge?
           </div>
           <div className="text-right leading-tight">
             <span className="block font-display text-[15px] font-bold text-[#087a3e]">
-              {formatMoney(product.discountPrice ?? product.price)}
+              {formatMoney(effectivePrice(product))}
             </span>
             {percent > 0 && (
               <span className="block text-[10px] text-[#8b9a90] line-through">{formatMoney(product.price)}</span>
@@ -149,7 +149,7 @@ export function TrendingCard({ product, index }: { product: Product; index: numb
           {product.name}
         </span>
         <span className="mt-0.5 flex items-center gap-1.5 text-[10px] text-mute">
-          <span className="font-bold text-ink">{formatMoney(product.discountPrice ?? product.price)}</span>
+          <span className="font-bold text-ink">{formatMoney(effectivePrice(product))}</span>
           <span className="flex items-center gap-0.5">
             <Star size={9} className="fill-warning text-warning" />
             {(product.ratingAvg ?? 0).toFixed(1)}

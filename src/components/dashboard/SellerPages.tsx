@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -135,6 +135,28 @@ export function SellerOverview() {
 
 const FILE_TYPES = ["ZIP", "PDF", "FIG", "PSD", "PNG", "SVG", "PPTX", "DOCX", "OTF", "TXT", "JSON", "JS", "AI", "SKETCH"];
 
+/* One blob URL per picked File, cached at module scope so rendering stays
+   pure (no URL.createObjectURL inside JSX on every render). Released on
+   preview removal and on form unmount. */
+const previewUrlCache = new Map<File, string>();
+
+function previewUrlFor(f: File): string {
+  let url = previewUrlCache.get(f);
+  if (!url) {
+    url = URL.createObjectURL(f);
+    previewUrlCache.set(f, url);
+  }
+  return url;
+}
+
+function releasePreviewUrl(f: File): void {
+  const url = previewUrlCache.get(f);
+  if (url) {
+    URL.revokeObjectURL(url);
+    previewUrlCache.delete(f);
+  }
+}
+
 export function AddProductForm() {
   const router = useRouter();
   const { data: catData } = useCategories();
@@ -153,9 +175,21 @@ export function AddProductForm() {
   });
   const [file, setFile] = useState<File | null>(null);
   const [thumbnail, setThumbnail] = useState<File | null>(null);
-  const [thumbPreview, setThumbPreview] = useState("");
   const [previews, setPreviews] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
+
+  /* Blob URLs for the picked images are cached per File at module scope (see
+     previewUrlFor below) so rendering stays pure; they are revoked when the
+     form unmounts or a preview is removed. */
+  const thumbPreview = thumbnail ? previewUrlFor(thumbnail) : "";
+
+  useEffect(
+    () => () => {
+      previewUrlCache.forEach((url) => URL.revokeObjectURL(url));
+      previewUrlCache.clear();
+    },
+    []
+  );
 
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -326,7 +360,6 @@ export function AddProductForm() {
                       const f = e.target.files?.[0];
                       if (!f) return;
                       setThumbnail(f);
-                      setThumbPreview(URL.createObjectURL(f));
                     }}
                   />
                 </label>
@@ -339,10 +372,13 @@ export function AddProductForm() {
                   {previews.map((p, i) => (
                     <span key={`${p.name}-${i}`} className="relative aspect-square overflow-hidden rounded-lg border border-line">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={URL.createObjectURL(p)} alt="" className="h-full w-full object-cover" />
+                      <img src={previewUrlFor(p)} alt="" className="h-full w-full object-cover" />
                       <button
                         type="button"
-                        onClick={() => setPreviews((list) => list.filter((_, idx) => idx !== i))}
+                        onClick={() => {
+                          releasePreviewUrl(p);
+                          setPreviews((list) => list.filter((_, idx) => idx !== i));
+                        }}
                         aria-label="Remove preview"
                         className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-obsidian/85 text-danger"
                       >

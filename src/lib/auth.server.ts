@@ -3,8 +3,32 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import mongoose from "mongoose";
 import { connectMongo } from "./mongodb";
 
-export const BETTER_AUTH_SECRET =
-  process.env.BETTER_AUTH_SECRET ?? "dev-secret-pixelmart-change-me-in-production";
+const DEV_FALLBACK_SECRET = "dev-secret-pixelmart-change-me-in-production";
+
+/**
+ * The secret signs Better Auth cookies AND the HS256 JWT understood by Express.
+ * A missing secret in production must never silently fall back to a public string
+ * (that would allow session forgery). During `next build` we defer the failure to
+ * runtime via getAuth() so CI builds without secrets still compile.
+ */
+function resolveSecret(): string {
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (secret) return secret;
+  const isBuild = process.env.NEXT_PHASE === "phase-production-build";
+  if (process.env.NODE_ENV === "production" && !isBuild) {
+    throw new Error(
+      "BETTER_AUTH_SECRET is not configured. Set it in the environment before starting the production server."
+    );
+  }
+  if (process.env.NODE_ENV !== "production") {
+    console.warn(
+      "[auth] BETTER_AUTH_SECRET is not set — using an insecure development-only fallback. Set it before deploying."
+    );
+  }
+  return isBuild ? "" : DEV_FALLBACK_SECRET;
+}
+
+export const BETTER_AUTH_SECRET = resolveSecret();
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let authInstance: any = null;
@@ -19,6 +43,12 @@ const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE
  */
 export async function getAuth() {
   if (authInstance) return authInstance;
+  if (!BETTER_AUTH_SECRET) {
+    // Reached only when a production build was produced without the secret.
+    throw new Error(
+      "BETTER_AUTH_SECRET is not configured. Set it in the environment before starting the production server."
+    );
+  }
   await connectMongo();
   const db = mongoose.connection.db!;
 

@@ -219,9 +219,11 @@ function LoginView() {
         </button>
       </form>
 
-      <p className="mt-4 text-center text-xs text-faint">
-        Demo buyer: <span className="text-mute">rafi@pixelmart.com / Buyer@1234</span>
-      </p>
+      {process.env.NODE_ENV !== "production" && (
+        <p className="mt-4 text-center text-xs text-faint">
+          Demo buyer: <span className="text-mute">rafi@pixelmart.com / Buyer@1234</span>
+        </p>
+      )}
     </AuthCard>
   );
 }

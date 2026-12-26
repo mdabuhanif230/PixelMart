@@ -29,24 +29,32 @@ function useCountdown() {
   const [remaining, setRemaining] = useState(2 * 86400 + 14 * 3600 + 36 * 60 + 27);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setRemaining((prev) => (prev > 0 ? prev - 1 : 2 * 86400)), 1000);
+    const timer = window.setInterval(() => {
+      // Stop at zero — previously the timer silently reset to 2 days,
+      // manufacturing an endless "offer ends soon" urgency.
+      setRemaining((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
     return () => window.clearInterval(timer);
   }, []);
 
+  const expired = remaining === 0;
   const days = Math.floor(remaining / 86400);
   const hours = Math.floor((remaining % 86400) / 3600);
   const minutes = Math.floor((remaining % 3600) / 60);
   const seconds = remaining % 60;
-  return [
-    { value: days, label: "Days" },
-    { value: hours, label: "Hours" },
-    { value: minutes, label: "Min" },
-    { value: seconds, label: "Sec" },
-  ];
+  return {
+    expired,
+    units: [
+      { value: days, label: "Days" },
+      { value: hours, label: "Hours" },
+      { value: minutes, label: "Min" },
+      { value: seconds, label: "Sec" },
+    ],
+  };
 }
 
 export function HomeDealBanner() {
-  const units = useCountdown();
+  const { units, expired } = useCountdown();
 
   return (
     <section className="container-x pb-1 pt-1">
@@ -73,19 +81,25 @@ export function HomeDealBanner() {
         <div className="relative z-10 hidden h-14 w-px bg-white/25 lg:block" aria-hidden />
 
         <div className="relative z-10 flex items-center gap-2">
-          {units.map((unit) => (
-            <div
-              key={unit.label}
-              className="flex h-[54px] w-[52px] flex-col items-center justify-center rounded-xl border border-white/25 bg-[#c7efb8]/95 text-[#084c2b] shadow-sm"
-            >
-              <span className="font-display text-lg font-bold leading-none tabular-nums">
-                {String(unit.value).padStart(2, "0")}
-              </span>
-              <span className="mt-1 text-[9px] font-semibold uppercase tracking-wide text-[#1b6b41]">
-                {unit.label}
-              </span>
+          {expired ? (
+            <div className="flex h-[54px] items-center rounded-xl border border-white/25 bg-[#c7efb8]/95 px-4 text-[#084c2b] shadow-sm">
+              <span className="font-display text-sm font-bold">Offer ended</span>
             </div>
-          ))}
+          ) : (
+            units.map((unit) => (
+              <div
+                key={unit.label}
+                className="flex h-[54px] w-[52px] flex-col items-center justify-center rounded-xl border border-white/25 bg-[#c7efb8]/95 text-[#084c2b] shadow-sm"
+              >
+                <span className="font-display text-lg font-bold leading-none tabular-nums">
+                  {String(unit.value).padStart(2, "0")}
+                </span>
+                <span className="mt-1 text-[9px] font-semibold uppercase tracking-wide text-[#1b6b41]">
+                  {unit.label}
+                </span>
+              </div>
+            ))
+          )}
         </div>
 
         <Link

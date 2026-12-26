@@ -5,7 +5,7 @@ import { ArrowUpRight, Download, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 import type { Product } from "@/lib/types";
 import { Rating } from "./Rating";
-import { discountPercent, formatMoney, mediaUrlSafe, cn } from "./productCardUtils";
+import { discountPercent, effectivePrice, formatMoney, mediaUrlSafe, cn } from "./productCardUtils";
 
 interface ProductCardProps {
   product: Product;
@@ -88,7 +88,7 @@ export function ProductCard({ product, href, showSales = false, className }: Pro
             <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-faint">One-time purchase</p>
             <div className="mt-0.5 flex items-baseline gap-2">
               <span className="font-display text-xl font-bold tracking-tight text-ink">
-                {formatMoney(product.discountPrice ?? product.price)}
+                {formatMoney(effectivePrice(product))}
               </span>
               {discountPercent(product) > 0 && (
                 <span className="text-xs text-faint line-through">{formatMoney(product.price)}</span>

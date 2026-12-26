@@ -273,7 +273,7 @@ export function Hero() {
                 ? <p className="col-span-full rounded-2xl border border-dashed border-emerald-200 bg-white/70 px-4 py-5 text-sm text-[#64746b]">No categories are available yet.</p>
                 : categories.map((category, index) => {
                     const style = categoryStyles[category.slug];
-                    const Icon = style?.icon ?? categoryFallbackIcons[category.icon.toLowerCase()] ?? LayoutTemplate;
+                    const Icon = style?.icon ?? categoryFallbackIcons[(category.icon ?? "").toLowerCase()] ?? LayoutTemplate;
                     const itemLabel =
                       categoryHighlights[category.slug] ??
                       `${category.productCount ?? 0}+ items`;

@@ -19,9 +19,18 @@ function ContactForm() {
     if (form.message.trim().length < 10) return toast.warning("Message", "Give us at least 10 characters to work with.");
 
     setBusy(true);
-    // No mail backend in this deployment — the message is acknowledged locally.
-    await new Promise((r) => setTimeout(r, 700));
-    toast.success("Message received", "We'll reply to your inbox within one business day.");
+    // No mail backend in this deployment — don't pretend the message was
+    // delivered. Hand the composed message to the visitor's mail client
+    // instead, addressed to the support inbox shown on this page.
+    const subject = `[${form.topic}] Message from ${form.name}`;
+    const body = `${form.message}\n\n— ${form.name} (${form.email})`;
+    window.location.href = `mailto:support@pixelmart.dev?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+    toast.info(
+      "Opening your email app",
+      "Send the pre-filled message there — this site has no mail backend yet."
+    );
     setForm({ name: "", email: "", topic: topics[0], message: "" });
     setBusy(false);
   };
